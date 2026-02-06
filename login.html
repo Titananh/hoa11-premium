@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Hóa 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4F46E5' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+    <div class="max-w-md w-full mx-4">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <a href="index.html" class="inline-flex items-center space-x-2">
+                <span class="text-4xl">🧪</span>
+                <span class="font-bold text-2xl text-gray-800">Hóa 11</span>
+            </a>
+            <p class="text-gray-500 mt-2">Đăng nhập để tiếp tục học</p>
+        </div>
+        
+        <!-- Login Form -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold mb-6 text-center">Đăng nhập</h2>
+            
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="email" name="email" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                        placeholder="tez@email.com">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Mật khẩu</label>
+                    <input type="password" id="password" name="password" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                        placeholder="••••••••">
+                </div>
+                
+                <button type="submit" id="submit-btn"
+                    class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex items-center justify-center">
+                    <span>Đăng nhập</span>
+                </button>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <a href="#" onclick="handleForgotPassword()" class="text-primary text-sm hover:underline">
+                    Quên mật khẩu?
+                </a>
+            </div>
+            
+            <div class="mt-6 text-center text-gray-500">
+                Chưa có tài khoản? 
+                <a href="register.html" class="text-primary font-medium hover:underline">Đăng ký ngay</a>
+            </div>
+        </div>
+        
+        <!-- Back to home -->
+        <div class="text-center mt-6">
+            <a href="index.html" class="text-gray-500 hover:text-gray-700">
+                ← Quay lại trang chủ
+            </a>
+        </div>
+    </div>
+    
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('submit-btn');
+            
+            btn.innerHTML = '<div class="spinner"></div>';
+            btn.disabled = true;
+            
+            await login(email, password);
+            
+            btn.innerHTML = '<span>Đăng nhập</span>';
+            btn.disabled = false;
+        }
+        
+        function handleForgotPassword() {
+            const email = document.getElementById('email').value;
+            if (!email) {
+                showToast('Vui lòng nhập email trước', 'error');
+                return;
+            }
+            resetPassword(email);
+        }
+    </script>
+</body>
+</html>

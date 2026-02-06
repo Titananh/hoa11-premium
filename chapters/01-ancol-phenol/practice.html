@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập: Ancol - Phenol | Hóa 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4F46E5' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="../../index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl">🧪</span>
+                    <span class="font-bold text-gray-800">Hóa 11</span>
+                </a>
+                
+                <div class="flex items-center space-x-4">
+                    <a href="../../dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <a href="theory.html" class="text-gray-600 hover:text-primary">← Lý thuyết</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="bg-white border-b">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <nav class="text-sm text-gray-500">
+                <a href="../../index.html" class="hover:text-primary">Trang chủ</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-800">Chương 1: Bài tập</span>
+            </nav>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-2xl p-8 mb-8">
+            <div class="flex items-center space-x-2 text-green-200 text-sm mb-2">
+                <span>📝 Chương 1</span>
+                <span>•</span>
+                <span>Bài tập</span>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">Bài tập: Ancol - Phenol</h1>
+            <p class="opacity-90">Luyện tập và củng cố kiến thức</p>
+        </div>
+
+        <!-- Quiz Options -->
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Quick Quiz -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <span class="text-3xl">⚡</span>
+                    <div>
+                        <h3 class="font-bold">Quiz nhanh</h3>
+                        <p class="text-gray-500 text-sm">10 câu • 10 phút</p>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-4">Kiểm tra nhanh kiến thức cơ bản về Ancol - Phenol.</p>
+                <button onclick="startQuiz('quick')" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-indigo-700 transition">
+                    Bắt đầu
+                </button>
+            </div>
+            
+            <!-- Full Quiz -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <span class="text-3xl">📋</span>
+                    <div>
+                        <h3 class="font-bold">Kiểm tra chương</h3>
+                        <p class="text-gray-500 text-sm">40 câu • 45 phút</p>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-4">Kiểm tra toàn diện sau khi học xong chương.</p>
+                <button onclick="startQuiz('full')" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition">
+                    Bắt đầu
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="bg-white rounded-xl shadow p-8">
+            <div class="text-center py-12">
+                <span class="text-6xl">📝</span>
+                <h2 class="text-2xl font-bold mt-4 mb-2">Chọn loại bài tập</h2>
+                <p class="text-gray-500">Chọn Quiz nhanh hoặc Kiểm tra chương ở trên để bắt đầu</p>
+            </div>
+        </div>
+
+        <!-- Practice by Topic -->
+        <div class="mt-8">
+            <h2 class="text-xl font-bold mb-4">📚 Luyện tập theo chủ đề</h2>
+            
+            <div class="grid md:grid-cols-2 gap-4">
+                <a href="#" class="bg-white rounded-lg shadow p-4 hover:shadow-md transition flex items-center space-x-4">
+                    <span class="text-2xl">🍷</span>
+                    <div>
+                        <h3 class="font-medium">Ancol: Công thức & Danh pháp</h3>
+                        <p class="text-gray-500 text-sm">15 câu</p>
+                    </div>
+                </a>
+                
+                <a href="#" class="bg-white rounded-lg shadow p-4 hover:shadow-md transition flex items-center space-x-4">
+                    <span class="text-2xl">⚗️</span>
+                    <div>
+                        <h3 class="font-medium">Ancol: Tính chất hóa học</h3>
+                        <p class="text-gray-500 text-sm">20 câu</p>
+                    </div>
+                </a>
+                
+                <a href="#" class="bg-white rounded-lg shadow p-4 hover:shadow-md transition flex items-center space-x-4">
+                    <span class="text-2xl">🔬</span>
+                    <div>
+                        <h3 class="font-medium">Phenol</h3>
+                        <p class="text-gray-500 text-sm">15 câu</p>
+                    </div>
+                </a>
+                
+                <a href="#" class="bg-white rounded-lg shadow p-4 hover:shadow-md transition flex items-center space-x-4">
+                    <span class="text-2xl">⚠️</span>
+                    <div>
+                        <h3 class="font-medium">Chữa lỗi sai của Tễ</h3>
+                        <p class="text-gray-500 text-sm">25 câu đặc biệt</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-4xl mx-auto px-4 text-center text-gray-400">
+            Made with ❤️ for Tễ • 2024
+        </div>
+    </footer>
+
+    <script src="../../js/firebase-config.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/progress.js"></script>
+    <script src="../../js/app.js"></script>
+    
+    <script>
+        // Quiz data for Chapter 1
+        const quizData = {
+            quick: [
+                {
+                    id: 1,
+                    question: 'Công thức tổng quát của ancol no, đơn chức, mạch hở là:',
+                    options: ['CₙH₂ₙO', 'CₙH₂ₙ₊₂O', 'CₙH₂ₙ₋₂O', 'CₙH₂ₙ₊₁O'],
+                    correct: 1,
+                    explanation: 'Ancol no = bão hòa H → công thức giống ankan + O → CₙH₂ₙ₊₂O. Đây là lỗi Tễ hay mắc!'
+                },
+                {
+                    id: 2,
+                    question: 'Chất nào sau đây tác dụng được với NaOH?',
+                    options: ['CH₃OH', 'C₂H₅OH', 'C₆H₅OH', 'C₃H₇OH'],
+                    correct: 2,
+                    explanation: 'Phenol (C₆H₅OH) có tính axit yếu nên phản ứng được với NaOH. Ancol không phản ứng với NaOH.'
+                },
+                {
+                    id: 3,
+                    question: 'Đun C₂H₅OH với H₂SO₄ đặc ở 170°C thu được:',
+                    options: ['Đietyl ete', 'Etilen', 'Axit axetic', 'Axetandehit'],
+                    correct: 1,
+                    explanation: '170°C → tách H₂O NỘI phân tử → anken. Mẹo: "140 Ete, 170 Anken"'
+                },
+                {
+                    id: 4,
+                    question: 'Glixerol có công thức phân tử là:',
+                    options: ['C₃H₆O₃', 'C₃H₈O₃', 'C₃H₆(OH)₃', 'C₃H₅O₃'],
+                    correct: 1,
+                    explanation: 'Glixerol = C₃H₅(OH)₃ = C₃H₈O₃. Không viết C₃H₆(OH)₃!'
+                },
+                {
+                    id: 5,
+                    question: 'Phenol tác dụng với Br₂ tạo kết tủa màu:',
+                    options: ['Vàng', 'Trắng', 'Xanh', 'Đỏ'],
+                    correct: 1,
+                    explanation: 'Phenol + 3Br₂ → 2,4,6-tribromphenol (kết tủa trắng) + 3HBr'
+                },
+                {
+                    id: 6,
+                    question: 'Ancol nào có nhiệt độ sôi cao nhất?',
+                    options: ['CH₃OH', 'C₂H₅OH', 'C₃H₇OH', 'C₄H₉OH'],
+                    correct: 3,
+                    explanation: 'Mạch cacbon càng dài → nhiệt độ sôi càng cao'
+                },
+                {
+                    id: 7,
+                    question: 'Chất nào làm xanh Cu(OH)₂?',
+                    options: ['Etanol', 'Glixerol', 'Phenol', 'Metanol'],
+                    correct: 1,
+                    explanation: 'Glixerol có 2 nhóm -OH kề nhau → hòa tan Cu(OH)₂ → dung dịch xanh lam'
+                },
+                {
+                    id: 8,
+                    question: 'Đốt 0,1 mol ancol no, đơn chức X thu được 0,3 mol CO₂. X là:',
+                    options: ['CH₃OH', 'C₂H₅OH', 'C₃H₇OH', 'C₄H₉OH'],
+                    correct: 2,
+                    explanation: 'n(CO₂)/n(ancol) = 0,3/0,1 = 3 → X có 3C → C₃H₇OH'
+                },
+                {
+                    id: 9,
+                    question: 'Để điều chế ete từ ancol, đun với H₂SO₄ đặc ở:',
+                    options: ['100°C', '140°C', '170°C', '200°C'],
+                    correct: 1,
+                    explanation: '140°C → tách H₂O GIỮA 2 phân tử → ete'
+                },
+                {
+                    id: 10,
+                    question: 'So sánh tính axit: phenol và etanol:',
+                    options: ['Phenol < Etanol', 'Phenol > Etanol', 'Phenol = Etanol', 'Không so sánh được'],
+                    correct: 1,
+                    explanation: 'Phenol có vòng benzen hút e → H linh động hơn → axit mạnh hơn ancol'
+                }
+            ],
+            full: [
+                // Add more questions for full quiz...
+            ]
+        };
+        
+        let currentQuiz = {
+            type: null,
+            questions: [],
+            currentIndex: 0,
+            answers: [],
+            startTime: null
+        };
+        
+        function startQuiz(type) {
+            currentQuiz = {
+                type: type,
+                questions: quizData[type] || quizData.quick,
+                currentIndex: 0,
+                answers: [],
+                startTime: new Date()
+            };
+            
+            renderQuestion();
+        }
+        
+        function renderQuestion() {
+            const container = document.getElementById('quiz-container');
+            
+            if (currentQuiz.currentIndex >= currentQuiz.questions.length) {
+                showResults();
+                return;
+            }
+            
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            
+            container.innerHTML = `
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-500">Câu ${currentQuiz.currentIndex + 1}/${currentQuiz.questions.length}</span>
+                        <span class="text-gray-500" id="timer">⏱️ 00:00</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full transition-all" style="width: ${((currentQuiz.currentIndex + 1) / currentQuiz.questions.length) * 100}%"></div>
+                    </div>
+                </div>
+                
+                <h3 class="text-xl font-medium mb-6">${q.question}</h3>
+                
+                <div class="space-y-3" id="options">
+                    ${q.options.map((opt, i) => `
+                        <button onclick="selectAnswer(${i})" class="quiz-option w-full text-left p-4 border-2 rounded-lg hover:border-primary transition" data-index="${i}">
+                            <span class="font-medium mr-2">${String.fromCharCode(65 + i)}.</span>
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                
+                <div id="explanation" class="hidden mt-6 p-4 rounded-lg"></div>
+                
+                <div class="mt-6 flex justify-end">
+                    <button id="next-btn" onclick="nextQuestion()" class="px-6 py-2 bg-primary text-white rounded-lg hidden">
+                        ${currentQuiz.currentIndex < currentQuiz.questions.length - 1 ? 'Câu tiếp →' : 'Xem kết quả'}
+                    </button>
+                </div>
+            `;
+            
+            startTimer();
+        }
+        
+        let timerInterval;
+        function startTimer() {
+            const startTime = Date.now();
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - currentQuiz.startTime) / 1000);
+                const mins = Math.floor(elapsed / 60);
+                const secs = elapsed % 60;
+                document.getElementById('timer').textContent = `⏱️ ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function selectAnswer(index) {
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            // Disable all options
+            options.forEach(opt => {
+                opt.disabled = true;
+                opt.classList.remove('hover:border-primary');
+            });
+            
+            // Mark selected
+            const isCorrect = index === q.correct;
+            options[index].classList.add(isCorrect ? 'correct' : 'incorrect');
+            
+            if (!isCorrect) {
+                options[q.correct].classList.add('correct');
+            }
+            
+            // Show explanation
+            const explanation = document.getElementById('explanation');
+            explanation.classList.remove('hidden');
+            explanation.className = `mt-6 p-4 rounded-lg ${isCorrect ? 'success-box' : 'error-box'}`;
+            explanation.innerHTML = `
+                <p class="font-medium mb-2">${isCorrect ? '✓ Chính xác!' : '✗ Chưa đúng'}</p>
+                <p>${q.explanation}</p>
+            `;
+            
+            // Save answer
+            currentQuiz.answers[currentQuiz.currentIndex] = {
+                questionId: q.id,
+                selected: index,
+                correct: isCorrect
+            };
+            
+            // Show next button
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+        
+        function nextQuestion() {
+            currentQuiz.currentIndex++;
+            renderQuestion();
+        }
+        
+        function showResults() {
+            clearInterval(timerInterval);
+            
+            const container = document.getElementById('quiz-container');
+            const correctCount = currentQuiz.answers.filter(a => a && a.correct).length;
+            const totalQuestions = currentQuiz.questions.length;
+            const score = Math.round((correctCount / totalQuestions) * 100);
+            const timeSpent = Math.round((new Date() - currentQuiz.startTime) / 1000);
+            
+            // Save result
+            saveProgress('chapter-01', 'quiz', score);
+            saveQuizResult('chapter-01', score, totalQuestions, correctCount, currentQuiz.answers);
+            
+            container.innerHTML = `
+                <div class="text-center py-8">
+                    <div class="text-6xl mb-4">${score >= 80 ? '🎉' : score >= 60 ? '👍' : '💪'}</div>
+                    <h2 class="text-2xl font-bold mb-2">Kết quả Quiz</h2>
+                    
+                    <div class="text-5xl font-bold ${score >= 80 ? 'text-green-500' : score >= 60 ? 'text-yellow-500' : 'text-red-500'} my-6">
+                        ${score}%
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 mb-8 max-w-md mx-auto">
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <div class="text-2xl font-bold text-green-500">${correctCount}</div>
+                            <div class="text-gray-500 text-sm">Đúng</div>
+                        </div>
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <div class="text-2xl font-bold text-red-500">${totalQuestions - correctCount}</div>
+                            <div class="text-gray-500 text-sm">Sai</div>
+                        </div>
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-500">${Math.floor(timeSpent / 60)}:${(timeSpent % 60).toString().padStart(2, '0')}</div>
+                            <div class="text-gray-500 text-sm">Thời gian</div>
+                        </div>
+                    </div>
+                    
+                    ${score >= 80 ? '<p class="text-green-600 font-medium mb-6">🎉 Xuất sắc! Bạn đã nắm vững kiến thức chương này.</p>' : 
+                      score >= 60 ? '<p class="text-yellow-600 font-medium mb-6">👍 Khá tốt! Hãy ôn lại những phần còn yếu.</p>' :
+                      '<p class="text-red-600 font-medium mb-6">💪 Cần cố gắng hơn! Hãy đọc lại lý thuyết và làm lại bài tập.</p>'}
+                    
+                    <div class="flex justify-center space-x-4">
+                        <button onclick="startQuiz('${currentQuiz.type}')" class="px-6 py-3 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition">
+                            Làm lại
+                        </button>
+                        <a href="../../dashboard.html" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-indigo-700 transition">
+                            Về Dashboard
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lý thuyết: Ancol - Phenol | Hóa 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4F46E5' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Reading Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-1 bg-gray-200 z-50">
+        <div id="reading-progress" class="bg-indigo-500 h-1 transition-all" style="width: 0%"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="../../index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl">🧪</span>
+                    <span class="font-bold text-gray-800">Hóa 11</span>
+                </a>
+                
+                <div class="flex items-center space-x-4">
+                    <a href="../../dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <a href="practice.html" class="bg-primary text-white px-4 py-2 rounded-lg text-sm">Làm bài tập →</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="bg-white border-b">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <nav class="text-sm text-gray-500">
+                <a href="../../index.html" class="hover:text-primary">Trang chủ</a>
+                <span class="mx-2">/</span>
+                <a href="../../dashboard.html" class="hover:text-primary">Dashboard</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-800">Chương 1: Ancol - Phenol</span>
+            </nav>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl p-8 mb-8">
+            <div class="flex items-center space-x-2 text-indigo-200 text-sm mb-2">
+                <span>📚 Chương 1</span>
+                <span>•</span>
+                <span>Lý thuyết</span>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">Ancol - Phenol</h1>
+            <p class="opacity-90">Khái niệm, cấu tạo, tính chất và ứng dụng</p>
+            <div class="flex items-center space-x-4 mt-4 text-sm">
+                <span>⏱️ ~30 phút đọc</span>
+                <span>📝 6 buổi học</span>
+            </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="bg-white rounded-xl shadow p-6 mb-8">
+            <h2 class="font-bold mb-4">📋 Nội dung</h2>
+            <ul class="space-y-2">
+                <li><a href="#khai-niem" class="text-primary hover:underline">1. Khái niệm & Phân loại</a></li>
+                <li><a href="#cong-thuc" class="text-primary hover:underline">2. Công thức tổng quát</a></li>
+                <li><a href="#tinh-chat" class="text-primary hover:underline">3. Tính chất hóa học</a></li>
+                <li><a href="#phenol" class="text-primary hover:underline">4. Phenol</a></li>
+                <li><a href="#loi-sai" class="text-primary hover:underline">5. Lỗi sai thường gặp của Tễ</a></li>
+            </ul>
+        </div>
+
+        <!-- Content -->
+        <article class="bg-white rounded-xl shadow p-8 theory-content">
+            <!-- Section 1 -->
+            <section id="khai-niem">
+                <h2>1. Khái niệm & Phân loại</h2>
+                
+                <p><strong>Ancol</strong> là hợp chất hữu cơ trong phân tử có nhóm hydroxyl (-OH) liên kết với nguyên tử cacbon no.</p>
+                
+                <h3>Phân loại theo số nhóm -OH:</h3>
+                <ul>
+                    <li><strong>Ancol đơn chức:</strong> chứa 1 nhóm -OH (VD: C₂H₅OH)</li>
+                    <li><strong>Ancol đa chức:</strong> chứa từ 2 nhóm -OH trở lên (VD: Glixerol C₃H₈O₃)</li>
+                </ul>
+                
+                <h3>Phân loại theo bậc:</h3>
+                <ul>
+                    <li><strong>Bậc 1:</strong> C mang -OH liên kết với 1 C khác</li>
+                    <li><strong>Bậc 2:</strong> C mang -OH liên kết với 2 C khác</li>
+                    <li><strong>Bậc 3:</strong> C mang -OH liên kết với 3 C khác</li>
+                </ul>
+            </section>
+
+            <!-- Section 2 -->
+            <section id="cong-thuc">
+                <h2>2. Công thức tổng quát</h2>
+                
+                <div class="formula-box">
+                    <p class="font-bold text-lg">Ancol no, đơn chức, mạch hở:</p>
+                    <p class="text-2xl font-mono mt-2">C<sub>n</sub>H<sub>2n+2</sub>O (n ≥ 1)</p>
+                </div>
+                
+                <div class="error-box">
+                    <p class="font-bold text-red-700">⚠️ LỖI SAI CỦA TỄ:</p>
+                    <p>Tễ hay viết sai thành <code>CₙH₂ₙO</code></p>
+                    <p class="mt-2"><strong>Cách nhớ:</strong> Ancol no = Ankan + O = C<sub>n</sub>H<sub>2n+2</sub> + O = C<sub>n</sub>H<sub>2n+2</sub>O</p>
+                </div>
+                
+                <h3>Một số ancol quan trọng:</h3>
+                <table class="w-full border-collapse mt-4">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="border p-2 text-left">Tên</th>
+                            <th class="border p-2 text-left">Công thức</th>
+                            <th class="border p-2 text-left">M</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="border p-2">Metanol</td><td class="border p-2">CH₃OH</td><td class="border p-2">32</td></tr>
+                        <tr><td class="border p-2">Etanol</td><td class="border p-2">C₂H₅OH</td><td class="border p-2">46</td></tr>
+                        <tr><td class="border p-2">Propan-1-ol</td><td class="border p-2">C₃H₇OH</td><td class="border p-2">60</td></tr>
+                        <tr><td class="border p-2">Glixerol</td><td class="border p-2">C₃H₈O₃</td><td class="border p-2">92</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Section 3 -->
+            <section id="tinh-chat">
+                <h2>3. Tính chất hóa học</h2>
+                
+                <h3>3.1. Phản ứng với kim loại kiềm</h3>
+                <div class="formula-box">
+                    <p>2R-OH + 2Na → 2R-ONa + H₂↑</p>
+                </div>
+                <p>→ Dùng để nhận biết ancol và tính số nhóm -OH</p>
+                
+                <h3>3.2. Phản ứng tách nước</h3>
+                
+                <div class="warning-box">
+                    <p class="font-bold">🔥 QUAN TRỌNG - Tễ hay nhầm!</p>
+                    <table class="w-full mt-2">
+                        <tr>
+                            <td class="py-1"><strong>140°C:</strong></td>
+                            <td>→ Ete (tách nước GIỮA 2 phân tử)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1"><strong>170°C:</strong></td>
+                            <td>→ Anken (tách nước NỘI phân tử)</td>
+                        </tr>
+                    </table>
+                    <p class="mt-2 text-sm"><strong>Mẹo nhớ:</strong> "140 Ete, 170 Anken" - số nhỏ chữ ngắn, số lớn chữ dài!</p>
+                </div>
+                
+                <h3>3.3. Phản ứng oxi hóa</h3>
+                <ul>
+                    <li><strong>Ancol bậc 1 + CuO →</strong> Andehit + Cu + H₂O</li>
+                    <li><strong>Ancol bậc 2 + CuO →</strong> Xeton + Cu + H₂O</li>
+                    <li><strong>Ancol bậc 3:</strong> Không bị oxi hóa bởi CuO</li>
+                </ul>
+                
+                <h3>3.4. Phản ứng đốt cháy</h3>
+                <div class="formula-box">
+                    <p>C<sub>n</sub>H<sub>2n+2</sub>O + O₂ → nCO₂ + (n+1)H₂O</p>
+                    <p class="mt-2 text-primary font-bold">→ n(H₂O) > n(CO₂) → n<sub>ancol</sub> = n(H₂O) - n(CO₂)</p>
+                </div>
+            </section>
+
+            <!-- Section 4 -->
+            <section id="phenol">
+                <h2>4. Phenol</h2>
+                
+                <p><strong>Phenol</strong> (C₆H₅OH) là hợp chất có nhóm -OH liên kết trực tiếp với vòng benzen.</p>
+                
+                <h3>Tính chất quan trọng:</h3>
+                
+                <div class="success-box">
+                    <p class="font-bold text-green-700">✓ Điểm khác biệt với Ancol:</p>
+                    <ul class="mt-2">
+                        <li><strong>Phenol + NaOH → C₆H₅ONa + H₂O</strong> (Ancol KHÔNG có phản ứng này!)</li>
+                        <li><strong>Phenol + Br₂ → Kết tủa TRẮNG</strong> (2,4,6-tribromphenol)</li>
+                    </ul>
+                </div>
+                
+                <div class="error-box">
+                    <p class="font-bold text-red-700">⚠️ LỖI SAI CỦA TỄ:</p>
+                    <p>Tễ nghĩ phenol không phản ứng với NaOH như ancol.</p>
+                    <p class="mt-2"><strong>Sự thật:</strong> Phenol có tính AXIT YẾU (do vòng benzen hút e) → phản ứng được với NaOH!</p>
+                </div>
+                
+                <h3>So sánh tính axit:</h3>
+                <div class="formula-box">
+                    <p class="text-lg">H₂O < <strong>Ancol</strong> < H₂CO₃ < <strong>Phenol</strong> < CH₃COOH</p>
+                </div>
+            </section>
+
+            <!-- Section 5 -->
+            <section id="loi-sai">
+                <h2>5. Tổng hợp lỗi sai của Tễ - Chương này</h2>
+                
+                <div class="space-y-4">
+                    <div class="error-box">
+                        <div class="flex items-start">
+                            <span class="text-2xl mr-3">❌</span>
+                            <div>
+                                <p class="font-bold">Lỗi 1: Công thức ancol</p>
+                                <p>Sai: C<sub>n</sub>H<sub>2n</sub>O → Đúng: <strong>C<sub>n</sub>H<sub>2n+2</sub>O</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="error-box">
+                        <div class="flex items-start">
+                            <span class="text-2xl mr-3">❌</span>
+                            <div>
+                                <p class="font-bold">Lỗi 2: Phenol + NaOH</p>
+                                <p>Sai: Phenol không + NaOH → Đúng: <strong>Phenol + NaOH ✓</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="error-box">
+                        <div class="flex items-start">
+                            <span class="text-2xl mr-3">❌</span>
+                            <div>
+                                <p class="font-bold">Lỗi 3: Công thức Glixerol</p>
+                                <p>Sai: C₃H₆(OH)₃ → Đúng: <strong>C₃H₈O₃</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="error-box">
+                        <div class="flex items-start">
+                            <span class="text-2xl mr-3">❌</span>
+                            <div>
+                                <p class="font-bold">Lỗi 4: Nhầm nhiệt độ tách nước</p>
+                                <p>Sai: 170°C → Ete → Đúng: <strong>140°C → Ete, 170°C → Anken</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </article>
+
+        <!-- Actions -->
+        <div class="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <button id="mark-complete-btn" onclick="markTheoryComplete('chapter-01')" 
+                class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                ✓ Đánh dấu hoàn thành
+            </button>
+            
+            <a href="practice.html" class="bg-green-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-600 transition">
+                Làm bài tập →
+            </a>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-between text-sm">
+            <span class="text-gray-400">← Chương trước</span>
+            <a href="../02-cacbon-silic/theory.html" class="text-primary hover:underline">Chương 2: Cacbon - Silic →</a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-4xl mx-auto px-4 text-center text-gray-400">
+            Made with ❤️ for Tễ • 2024
+        </div>
+    </footer>
+
+    <script src="../../js/firebase-config.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/progress.js"></script>
+    <script src="../../js/app.js"></script>
+</body>
+</html>
