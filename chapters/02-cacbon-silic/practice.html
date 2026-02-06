@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Cacbon - Silic | Hoa 11 Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#10B981' } } },
+            darkMode: 'class'
+        }
+    </script>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="../../index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl">🧪</span>
+                    <span class="font-bold text-gray-800">Hoa 11</span>
+                    <span class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-bold">PREMIUM</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button id="sound-toggle" onclick="Premium.SoundEffects.toggle()" class="control-btn text-xl">🔊</button>
+                    <button id="dark-mode-toggle" onclick="Premium.DarkMode.toggle()" class="control-btn text-xl">🌙</button>
+                    <a href="../../dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <a href="theory.html" class="text-emerald-600 hover:underline">Xem lai ly thuyet</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white rounded-2xl p-8 mb-8 relative overflow-hidden">
+            <div class="absolute top-4 right-4 flex items-center gap-2">
+                <div class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm">
+                    <span id="current-streak">🔥 0</span>
+                </div>
+                <div class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm">
+                    <span id="xp-earned">+0 XP</span>
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">Quiz: Cacbon - Silic</h1>
+            <p class="opacity-90">15 cau hoi - Tap trung CO, CO2, muoi cacbonat</p>
+            <div class="flex items-center space-x-4 mt-4 text-sm">
+                <span id="quiz-progress">Cau 1/15</span>
+                <span>|</span>
+                <span id="quiz-score">Dung: 0</span>
+                <span>|</span>
+                <span id="quiz-timer">00:00</span>
+            </div>
+            <div class="w-full bg-white/20 rounded-full h-2 mt-4">
+                <div id="progress-bar" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 6.67%"></div>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-8 relative"></div>
+
+        <div id="quiz-results" class="hidden bg-white rounded-xl shadow-lg p-8 text-center">
+            <div id="result-emoji" class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold mb-4">Ket qua!</h2>
+            <div id="final-score" class="text-6xl font-bold text-emerald-600 mb-2">0%</div>
+            <div id="xp-total" class="text-2xl text-amber-500 font-bold mb-4">+0 XP</div>
+            <p id="score-message" class="text-gray-600 mb-6"></p>
+            
+            <div class="grid grid-cols-3 gap-4 mb-8">
+                <div class="bg-green-100 p-4 rounded-xl">
+                    <div id="correct-count" class="text-3xl font-bold text-green-600">0</div>
+                    <div class="text-green-700 text-sm">Dung</div>
+                </div>
+                <div class="bg-red-100 p-4 rounded-xl">
+                    <div id="wrong-count" class="text-3xl font-bold text-red-600">0</div>
+                    <div class="text-red-700 text-sm">Sai</div>
+                </div>
+                <div class="bg-blue-100 p-4 rounded-xl">
+                    <div id="time-spent" class="text-3xl font-bold text-blue-600">0:00</div>
+                    <div class="text-blue-700 text-sm">Thoi gian</div>
+                </div>
+            </div>
+            
+            <div class="share-buttons mb-6">
+                <button onclick="shareToFacebook()" class="share-btn facebook">📘 Chia se Facebook</button>
+                <button onclick="copyResult()" class="share-btn copy">📋 Copy ket qua</button>
+            </div>
+            
+            <div class="flex justify-center space-x-4">
+                <button onclick="restartQuiz()" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition">Lam lai</button>
+                <a href="../../dashboard.html" class="bg-emerald-500 text-white px-6 py-3 rounded-lg hover:bg-emerald-600 transition">Ve Dashboard</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../js/firebase-config.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/progress.js"></script>
+    <script src="../../js/premium.js"></script>
+    <script src="../../js/app.js"></script>
+    <script>
+        const CHAPTER_ID = 'chapter-02';
+        const CHAPTER_NAME = 'Cacbon-Silic';
+        
+        const quizData = [
+            {
+                id: 'c02-q01',
+                question: "CO la oxit gi?",
+                options: ["Oxit axit", "Oxit bazo", "Oxit trung tinh", "Oxit luong tinh"],
+                correct: 2,
+                explanation: "CO la oxit TRUNG TINH - khong tac dung voi axit, bazo o dieu kien thuong. Day la loi Te hay mac!"
+            },
+            {
+                id: 'c02-q02',
+                question: "Na2CO3 co bi nhiet phan khong?",
+                options: ["Co, tao Na2O va CO2", "Co, tao NaOH va CO2", "Khong bi nhiet phan", "Chi bi nhiet phan o nhiet do rat cao"],
+                correct: 2,
+                explanation: "Na2CO3 KHONG bi nhiet phan! Chi muoi cacbonat kim loai yeu moi bi nhiet phan."
+            },
+            {
+                id: 'c02-q03',
+                question: "SiO2 tan trong axit nao?",
+                options: ["HCl", "H2SO4", "HNO3", "HF"],
+                correct: 3,
+                explanation: "SiO2 + 4HF -> SiF4 + 2H2O. Chi HF moi hoa tan duoc SiO2!"
+            },
+            {
+                id: 'c02-q04',
+                question: "CO2 tac dung voi dung dich NaOH du tao:",
+                options: ["Na2CO3", "NaHCO3", "Na2CO3 va NaHCO3", "Khong phan ung"],
+                correct: 0,
+                explanation: "CO2 + 2NaOH (du) -> Na2CO3 + H2O"
+            },
+            {
+                id: 'c02-q05',
+                question: "Phan ung nao chung minh CO co tinh khu?",
+                options: ["CO + O2 -> CO2", "CO + CuO -> Cu + CO2", "CO + H2O -> H2CO3", "CO khong co tinh khu"],
+                correct: 1,
+                explanation: "CO khu CuO: CO + CuO -> Cu + CO2. CO tang so oxi hoa tu +2 len +4."
+            },
+            {
+                id: 'c02-q06',
+                question: "Thuy tinh thuong duoc san xuat tu:",
+                options: ["SiO2 + Na2CO3", "SiO2 + Na2CO3 + CaCO3", "Chi SiO2", "SiO2 + NaOH"],
+                correct: 1,
+                explanation: "Thuy tinh = SiO2 + Na2CO3 + CaCO3 nung chay"
+            },
+            {
+                id: 'c02-q07',
+                question: "NaHCO3 bi nhiet phan tao:",
+                options: ["Na2O + H2O + CO2", "Na2CO3 + H2O + CO2", "NaOH + CO2", "Khong bi nhiet phan"],
+                correct: 1,
+                explanation: "2NaHCO3 -> Na2CO3 + H2O + CO2"
+            },
+            {
+                id: 'c02-q08',
+                question: "Than hoat tinh co tinh chat gi dac biet?",
+                options: ["Tinh oxi hoa manh", "Tinh khu manh", "Hap phu tot", "Tan trong nuoc"],
+                correct: 2,
+                explanation: "Than hoat tinh co dien tich be mat lon -> hap phu tot cac chat."
+            },
+            {
+                id: 'c02-q09',
+                question: "Cacbon co nhung dang thu hinh nao?",
+                options: ["Kim cuong, than chi", "Kim cuong, than chi, fuleren", "Chi kim cuong", "Chi than chi"],
+                correct: 1,
+                explanation: "Cacbon co 3 dang thu hinh: kim cuong, than chi, fuleren (C60)."
+            },
+            {
+                id: 'c02-q10',
+                question: "Phan ung nao dung de dieu che CO trong phong thi nghiem?",
+                options: ["C + O2 -> CO2", "HCOOH + H2SO4 dac -> CO + H2O", "CO2 + C -> 2CO", "Ca 3 phan ung deu dung"],
+                correct: 1,
+                explanation: "HCOOH -> CO + H2O (xuc tac H2SO4 dac, dun nong)"
+            },
+            {
+                id: 'c02-q11',
+                question: "Si la nguyen to gi?",
+                options: ["Kim loai", "Phi kim", "Ban kim", "Khi hiem"],
+                correct: 2,
+                explanation: "Silic la BAN KIM (chat ban dan) - co tinh chat trung gian."
+            },
+            {
+                id: 'c02-q12',
+                question: "Nuoc cung tam thoi co the lam mem bang cach:",
+                options: ["Dun soi", "Them Na2CO3", "Them Ca(OH)2", "Tat ca deu dung"],
+                correct: 3,
+                explanation: "Nuoc cung tam thoi chua Ca(HCO3)2, Mg(HCO3)2 - lam mem bang dun soi hoac them hoa chat."
+            },
+            {
+                id: 'c02-q13',
+                question: "CO2 la khi gi?",
+                options: ["Khong mau, khong mui", "Mau vang, mui hac", "Khong mau, mui hac", "Mau nau, khong mui"],
+                correct: 0,
+                explanation: "CO2 la khi khong mau, khong mui, nang hon khong khi."
+            },
+            {
+                id: 'c02-q14',
+                question: "Phan ung nao tao ra CO2?",
+                options: ["CaCO3 + HCl", "C + O2 (du)", "NaHCO3 + HCl", "Tat ca deu dung"],
+                correct: 3,
+                explanation: "Tat ca cac phan ung deu tao ra CO2."
+            },
+            {
+                id: 'c02-q15',
+                question: "Silic dioxit SiO2 co tinh chat nao?",
+                options: ["La oxit axit", "Ran, kho nong chay", "Tan trong HF", "Tat ca deu dung"],
+                correct: 3,
+                explanation: "SiO2 la oxit axit, ran o nhiet do thuong, kho nong chay, chi tan trong HF."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let correctStreak = 0;
+        let totalXPEarned = 0;
+        let startTime = Date.now();
+        let timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const mins = Math.floor(elapsed / 60);
+                const secs = elapsed % 60;
+                document.getElementById('quiz-timer').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            const isBookmarked = window.Premium && Premium.Bookmarks.isBookmarked(q.id);
+            
+            document.getElementById('quiz-container').innerHTML = `
+                <button onclick="toggleBookmark('${q.id}')" class="bookmark-btn ${isBookmarked ? 'active' : ''}" title="Danh dau cau hoi">
+                    ${isBookmarked ? '⭐' : '☆'}
+                </button>
+                <h3 class="text-xl font-bold mb-6 pr-12">Cau ${currentQuestion + 1}: ${q.question}</h3>
+                <div class="space-y-3">
+                    ${q.options.map((opt, i) => `
+                        <div class="quiz-option border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:bg-emerald-50 hover:border-emerald-300 transition" onclick="selectAnswer(${i})">
+                            <span class="font-medium">${String.fromCharCode(65 + i)}.</span> ${opt}
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="explanation" class="hidden mt-6 p-4 rounded-lg"></div>
+                <div id="next-btn" class="hidden mt-6 text-right">
+                    <button onclick="nextQuestion()" class="bg-emerald-500 text-white px-6 py-2 rounded-lg hover:bg-emerald-600 transition">
+                        ${currentQuestion < quizData.length - 1 ? 'Cau tiep theo →' : 'Xem ket qua 🎉'}
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('quiz-progress').textContent = `Cau ${currentQuestion + 1}/${quizData.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+        }
+
+        function toggleBookmark(questionId) {
+            if (!window.Premium) return;
+            const q = quizData.find(q => q.id === questionId);
+            if (Premium.Bookmarks.isBookmarked(questionId)) {
+                Premium.Bookmarks.removeBookmark(questionId);
+            } else {
+                Premium.Bookmarks.addBookmark({
+                    id: questionId, question: q.question, options: q.options,
+                    correct: q.correct, explanation: q.explanation, chapter: CHAPTER_NAME
+                });
+            }
+            const btn = document.querySelector('.bookmark-btn');
+            const isNowBookmarked = Premium.Bookmarks.isBookmarked(questionId);
+            btn.innerHTML = isNowBookmarked ? '⭐' : '☆';
+            btn.classList.toggle('active', isNowBookmarked);
+            Premium.SoundEffects.play('click');
+        }
+
+        function selectAnswer(index) {
+            if (userAnswers[currentQuestion] !== undefined) return;
+            userAnswers[currentQuestion] = index;
+            const q = quizData[currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            const isCorrect = index === q.correct;
+            
+            options.forEach((opt, i) => {
+                opt.classList.remove('hover:bg-emerald-50', 'hover:border-emerald-300', 'cursor-pointer');
+                opt.onclick = null;
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === index && !isCorrect) opt.classList.add('incorrect');
+            });
+            
+            if (isCorrect) {
+                score++;
+                correctStreak++;
+                document.getElementById('quiz-score').textContent = `Dung: ${score}`;
+                document.getElementById('current-streak').textContent = `🔥 ${correctStreak}`;
+                if (window.Premium) {
+                    const xpGain = Premium.XPSystem.REWARDS.correctAnswer + (correctStreak >= 3 ? 5 : 0);
+                    totalXPEarned += xpGain;
+                    document.getElementById('xp-earned').textContent = `+${totalXPEarned} XP`;
+                    Premium.handleCorrectAnswer(q, CHAPTER_NAME);
+                    if (correctStreak >= 5) Premium.Confetti.create(correctStreak * 10);
+                }
+            } else {
+                correctStreak = 0;
+                document.getElementById('current-streak').textContent = `🔥 0`;
+                if (window.Premium) {
+                    totalXPEarned += Premium.XPSystem.REWARDS.incorrectAnswer;
+                    Premium.handleIncorrectAnswer(q, q.options[index], CHAPTER_NAME);
+                }
+            }
+            
+            const explanation = document.getElementById('explanation');
+            explanation.innerHTML = `<strong class="${isCorrect ? 'text-green-600' : 'text-red-600'}">${isCorrect ? '✓ Dung!' : '✗ Sai!'}</strong> ${q.explanation}`;
+            explanation.className = `mt-6 p-4 rounded-lg ${isCorrect ? 'success-box' : 'error-box'}`;
+            explanation.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) loadQuestion();
+            else showResults();
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = percentage + '%';
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('wrong-count').textContent = quizData.length - score;
+            document.getElementById('time-spent').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            
+            if (window.Premium) {
+                let bonusXP = Premium.XPSystem.REWARDS.completeQuiz;
+                if (percentage === 100) bonusXP += Premium.XPSystem.REWARDS.perfectQuiz;
+                totalXPEarned += bonusXP;
+                Premium.XPSystem.addXP(bonusXP, 'Hoan thanh Quiz');
+                Premium.Achievements.check('quizScore', percentage);
+                Premium.DailyChallenges.incrementProgress('complete-quiz');
+                if (percentage >= 80) {
+                    Premium.DailyChallenges.updateProgress('score-80', percentage);
+                    Premium.Confetti.create(100);
+                    Premium.SoundEffects.play('complete');
+                }
+            }
+            
+            document.getElementById('xp-total').textContent = `+${totalXPEarned} XP`;
+            
+            let emoji, message;
+            if (percentage >= 90) { emoji = '🏆'; message = 'Xuat sac!'; }
+            else if (percentage >= 70) { emoji = '🎉'; message = 'Tot lam!'; }
+            else if (percentage >= 50) { emoji = '💪'; message = 'Tam duoc. Can on lai!'; }
+            else { emoji = '📚'; message = 'Can co gang hon!'; }
+            
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('score-message').textContent = message;
+            
+            if (typeof saveQuizResult === 'function') {
+                saveQuizResult(CHAPTER_ID, percentage, quizData.length, score, userAnswers);
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0; score = 0; userAnswers = []; correctStreak = 0; totalXPEarned = 0;
+            startTime = Date.now();
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-score').textContent = 'Dung: 0';
+            document.getElementById('current-streak').textContent = '🔥 0';
+            document.getElementById('xp-earned').textContent = '+0 XP';
+            startTimer(); loadQuestion();
+        }
+
+        function shareToFacebook() {
+            const percentage = Math.round((score / quizData.length) * 100);
+            if (window.Premium) Premium.Share.toFacebook(percentage, CHAPTER_NAME);
+        }
+
+        function copyResult() {
+            const percentage = Math.round((score / quizData.length) * 100);
+            navigator.clipboard.writeText(`Toi vua dat ${percentage}% trong quiz Hoa 11 - ${CHAPTER_NAME}! 🧪 +${totalXPEarned} XP`);
+            if (typeof showToast === 'function') showToast('Da copy ket qua!', 'success');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() { startTimer(); loadQuestion(); });
+    </script>
+</body>
+</html>

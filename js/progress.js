@@ -299,11 +299,210 @@ function updateStreakLocal() {
     }
 }
 
+// ============ UPDATE CHAPTER STATUS UI ============
+
+function updateChapterStatusUI(progress) {
+    const chapters = ['01', '02', '03', '04', '05', '06'];
+    let lessonsCompleted = 0;
+    let quizzesCompleted = 0;
+    
+    chapters.forEach(chapterId => {
+        const chapterCard = document.querySelector(`[data-chapter="${chapterId}"]`);
+        if (!chapterCard) return;
+        
+        const chapterData = progress[`chapter-${chapterId}`] || {};
+        
+        // Get status elements
+        const theoryStatus = chapterCard.querySelector('.theory-status');
+        const practiceStatus = chapterCard.querySelector('.practice-status');
+        const quizStatus = chapterCard.querySelector('.quiz-status');
+        
+        // Get parent divs for styling
+        const theoryBox = theoryStatus?.closest('.p-2');
+        const practiceBox = practiceStatus?.closest('.p-2');
+        const quizBox = quizStatus?.closest('.p-2');
+        
+        // Update Theory Status
+        if (theoryBox) {
+            theoryBox.classList.remove('status-complete', 'status-in-progress', 'status-not-started');
+            theoryBox.classList.add('status-box');
+            
+            if (chapterData.theory === true) {
+                theoryBox.classList.add('status-complete');
+                theoryStatus.innerHTML = '<span class="text-green-600 font-bold">Done</span>';
+                lessonsCompleted++;
+            } else if (chapterData.theoryStarted) {
+                theoryBox.classList.add('status-in-progress');
+                theoryStatus.innerHTML = '<span class="text-amber-600">...</span>';
+            } else {
+                theoryBox.classList.add('status-not-started');
+                theoryStatus.innerHTML = '<span class="text-gray-400">-</span>';
+            }
+        }
+        
+        // Update Practice Status
+        if (practiceBox) {
+            practiceBox.classList.remove('status-complete', 'status-in-progress', 'status-not-started');
+            practiceBox.classList.add('status-box');
+            
+            if (chapterData.practice >= 80) {
+                practiceBox.classList.add('status-complete');
+                practiceStatus.innerHTML = `<span class="text-green-600 font-bold">${chapterData.practice}%</span>`;
+            } else if (chapterData.practice > 0) {
+                practiceBox.classList.add('status-in-progress');
+                practiceStatus.innerHTML = `<span class="text-amber-600">${chapterData.practice}%</span>`;
+            } else {
+                practiceBox.classList.add('status-not-started');
+                practiceStatus.innerHTML = '<span class="text-gray-400">-</span>';
+            }
+        }
+        
+        // Update Quiz Status
+        if (quizBox) {
+            quizBox.classList.remove('status-complete', 'status-in-progress', 'status-not-started');
+            quizBox.classList.add('status-box');
+            
+            if (chapterData.quiz >= 70) {
+                quizBox.classList.add('status-complete');
+                quizStatus.innerHTML = `<span class="text-green-600 font-bold">${chapterData.quiz}%</span>`;
+                quizzesCompleted++;
+            } else if (chapterData.quiz > 0) {
+                quizBox.classList.add('status-in-progress');
+                quizStatus.innerHTML = `<span class="text-amber-600">${chapterData.quiz}%</span>`;
+            } else {
+                quizBox.classList.add('status-not-started');
+                quizStatus.innerHTML = '<span class="text-gray-400">-</span>';
+            }
+        }
+        
+        // Update chapter progress bar and text
+        const percentage = calculateChapterProgress(chapterData);
+        const progressText = chapterCard.querySelector('.progress-text');
+        const progressBar = chapterCard.querySelector('.progress-bar');
+        
+        if (progressText) progressText.textContent = `${percentage}%`;
+        if (progressBar) progressBar.style.width = `${percentage}%`;
+        
+        // Check if all complete - add special styling
+        if (chapterData.theory === true && chapterData.practice >= 80 && chapterData.quiz >= 70) {
+            chapterCard.classList.add('chapter-card', 'all-complete');
+            chapterCard.style.position = 'relative';
+        } else {
+            chapterCard.classList.remove('all-complete');
+        }
+        
+        // Update button text based on status
+        const btn = chapterCard.querySelector('a[href*="theory.html"]');
+        if (btn) {
+            if (percentage === 100) {
+                btn.textContent = 'Ôn lại';
+                btn.classList.add('opacity-80');
+            } else if (percentage > 0) {
+                btn.textContent = 'Tiếp tục học';
+            } else {
+                btn.textContent = 'Bắt đầu';
+            }
+        }
+    });
+    
+    // Update summary stats
+    const lessonsEl = document.getElementById('lessons-completed');
+    if (lessonsEl) lessonsEl.textContent = lessonsCompleted;
+    
+    const quizzesEl = document.getElementById('quizzes-completed');
+    if (quizzesEl) quizzesEl.textContent = quizzesCompleted;
+}
+
+// Update the original updateProgressUI to also call updateChapterStatusUI
+const originalUpdateProgressUI = updateProgressUI;
+function updateProgressUIEnhanced(progress, totalProgress) {
+    // Call original function for basic updates
+    // Update total progress
+    const totalProgressBar = document.getElementById('total-progress-bar');
+    if (totalProgressBar) {
+        totalProgressBar.style.width = `${totalProgress}%`;
+    }
+    
+    const totalProgressText = document.getElementById('total-progress-text');
+    if (totalProgressText) {
+        totalProgressText.textContent = `${totalProgress}%`;
+    }
+    
+    // Call enhanced status UI update
+    updateChapterStatusUI(progress);
+}
+
+// Replace the updateProgressUI function
+updateProgressUI = updateProgressUIEnhanced;
+
+// ============ RECENT ACTIVITY ============
+
+function addRecentActivity(action, details) {
+    const user = getCurrentUser();
+    if (!user) return;
+    
+    const activity = {
+        action: action,
+        details: details,
+        timestamp: new Date().toISOString()
+    };
+    
+    // Save to localStorage
+    const activities = JSON.parse(localStorage.getItem('hoa11_activities') || '[]');
+    activities.unshift(activity);
+    // Keep only last 10 activities
+    if (activities.length > 10) activities.pop();
+    localStorage.setItem('hoa11_activities', JSON.stringify(activities));
+    
+    // Update UI
+    renderRecentActivities();
+}
+
+function renderRecentActivities() {
+    const container = document.getElementById('recent-activity');
+    if (!container) return;
+    
+    const activities = JSON.parse(localStorage.getItem('hoa11_activities') || '[]');
+    
+    if (activities.length === 0) {
+        container.innerHTML = '<p class="text-gray-500">Chua co hoat dong nao</p>';
+        return;
+    }
+    
+    container.innerHTML = activities.slice(0, 5).map(act => {
+        const time = new Date(act.timestamp);
+        const timeStr = time.toLocaleDateString('vi-VN') + ' ' + time.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'});
+        
+        let icon = '';
+        switch(act.action) {
+            case 'theory_complete': icon = ''; break;
+            case 'quiz_complete': icon = ''; break;
+            case 'practice_complete': icon = ''; break;
+            default: icon = '';
+        }
+        
+        return `
+            <div class="flex items-center space-x-3 py-2 border-b border-gray-100">
+                <span class="text-xl">${icon}</span>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-700">${act.details}</p>
+                    <p class="text-xs text-gray-400">${timeStr}</p>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
 // Export functions
 window.saveProgress = saveProgress;
+window.saveProgressLocal = saveProgressLocal;
 window.loadUserProgress = loadUserProgress;
+window.loadProgressLocal = loadProgressLocal;
 window.markTheoryComplete = markTheoryComplete;
 window.saveQuizResult = saveQuizResult;
 window.updateStreak = updateStreak;
 window.calculateChapterProgress = calculateChapterProgress;
 window.calculateTotalProgress = calculateTotalProgress;
+window.updateChapterStatusUI = updateChapterStatusUI;
+window.addRecentActivity = addRecentActivity;
+window.renderRecentActivities = renderRecentActivities;

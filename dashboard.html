@@ -3,11 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Hóa 11</title>
+    <title>Dashboard - Hoa 11 Premium</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         tailwind.config = {
-            theme: { extend: { colors: { primary: '#4F46E5', secondary: '#10B981' } } }
+            theme: { 
+                extend: { 
+                    colors: { 
+                        primary: '#4F46E5', 
+                        secondary: '#10B981' 
+                    } 
+                } 
+            },
+            darkMode: 'class'
         }
     </script>
     <link rel="stylesheet" href="css/style.css">
@@ -15,48 +24,74 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-50 min-h-screen page-enter">
     <!-- Navigation -->
     <nav class="bg-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex justify-between items-center h-16">
                 <a href="index.html" class="flex items-center space-x-2">
                     <span class="text-3xl">🧪</span>
-                    <span class="font-bold text-xl text-gray-800">Hóa 11</span>
+                    <span class="font-bold text-xl text-gray-800">Hoa 11</span>
+                    <span class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-bold">PREMIUM</span>
                 </a>
                 
                 <div class="flex items-center space-x-4">
-                    <a href="index.html" class="text-gray-600 hover:text-primary">Trang chủ</a>
-                    <span class="text-gray-800 font-medium" id="user-name">Tễ</span>
-                    <button onclick="logout()" class="text-red-500 hover:text-red-700 text-sm">Đăng xuất</button>
+                    <a href="index.html" class="text-gray-600 hover:text-primary">Trang chu</a>
+                    <a href="ai-chat.html" class="text-primary font-medium bg-indigo-100 px-3 py-1 rounded-full">AI Tro Giang</a>
+                    <span class="text-gray-800 font-medium" id="user-name">Te</span>
+                    <button onclick="logout()" class="text-red-500 hover:text-red-700 text-sm">Dang xuat</button>
+                </div>
+            </div>
+            
+            <!-- Premium Header with XP Bar -->
+            <div class="premium-header">
+                <div class="xp-container">
+                    <div class="level-badge" id="level-text">Level 1</div>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar" id="xp-progress-bar" style="width: 0%"></div>
+                    </div>
+                    <span class="xp-text" id="xp-text">0 / 100 XP</span>
+                </div>
+                <div class="premium-controls">
+                    <button id="sound-toggle" onclick="SoundEffects.toggle()" class="control-btn" title="Am thanh">🔊</button>
+                    <button id="dark-mode-toggle" onclick="DarkMode.toggle()" class="control-btn" title="Che do toi">🌙</button>
                 </div>
             </div>
         </div>
     </nav>
 
     <main class="max-w-7xl mx-auto px-4 py-8">
-        <!-- Welcome Section -->
-        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl p-8 mb-8">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+        <!-- Welcome Section with Level -->
+        <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white rounded-2xl p-8 mb-8 relative overflow-hidden">
+            <div class="absolute inset-0 bg-black/10"></div>
+            <div class="relative flex flex-col md:flex-row justify-between items-start md:items-center">
                 <div>
                     <h1 class="text-3xl font-bold mb-2">
-                        Xin chào, <span id="dashboard-user-name">Tễ</span>! 👋
+                        Xin chao, <span id="dashboard-user-name">Te</span>! 👋
                     </h1>
-                    <p class="opacity-90">Tiếp tục hành trình đến điểm 9+ nào!</p>
+                    <p class="opacity-90">Tiep tuc hanh trinh den diem 9+ nao!</p>
+                    <div class="mt-4 flex items-center gap-4">
+                        <div class="bg-white/20 backdrop-blur px-4 py-2 rounded-full">
+                            ⭐ Level <span id="hero-level" class="font-bold">1</span>
+                        </div>
+                        <div class="bg-white/20 backdrop-blur px-4 py-2 rounded-full">
+                            💰 <span id="hero-xp" class="font-bold">0</span> XP
+                        </div>
+                    </div>
                 </div>
                 <div class="mt-4 md:mt-0 flex items-center space-x-4">
                     <div class="streak-badge">
-                        🔥 <span id="dashboard-streak">0</span> ngày streak
+                        🔥 <span id="dashboard-streak">0</span> ngay streak
                     </div>
                 </div>
             </div>
         </div>
         
-        <!-- Progress Overview -->
-        <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <!-- Stats Grid -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8">
             <!-- Total Progress -->
-            <div class="bg-white rounded-xl shadow p-6">
-                <h3 class="text-gray-500 text-sm font-medium mb-2">Tiến độ tổng</h3>
+            <div class="bg-white rounded-xl shadow p-6 interactive-card">
+                <h3 class="text-gray-500 text-sm font-medium mb-2">Tien do tong</h3>
                 <div class="flex items-end justify-between mb-4">
                     <span class="text-4xl font-bold text-primary" id="total-progress-text">0%</span>
                     <span class="text-gray-400">/ 100%</span>
@@ -67,38 +102,77 @@
             </div>
             
             <!-- Lessons Completed -->
-            <div class="bg-white rounded-xl shadow p-6">
-                <h3 class="text-gray-500 text-sm font-medium mb-2">Bài học hoàn thành</h3>
+            <div class="bg-white rounded-xl shadow p-6 interactive-card">
+                <h3 class="text-gray-500 text-sm font-medium mb-2">Bai hoc hoan thanh</h3>
                 <div class="flex items-end justify-between">
                     <span class="text-4xl font-bold text-secondary" id="lessons-completed">0</span>
-                    <span class="text-gray-400">/ 35 buổi</span>
+                    <span class="text-gray-400">/ 35 buoi</span>
                 </div>
             </div>
             
             <!-- Quizzes Taken -->
-            <div class="bg-white rounded-xl shadow p-6">
-                <h3 class="text-gray-500 text-sm font-medium mb-2">Quiz đã làm</h3>
+            <div class="bg-white rounded-xl shadow p-6 interactive-card">
+                <h3 class="text-gray-500 text-sm font-medium mb-2">Quiz da lam</h3>
                 <div class="flex items-end justify-between">
                     <span class="text-4xl font-bold text-amber-500" id="quizzes-completed">0</span>
                     <span class="text-gray-400">/ 6 quiz</span>
                 </div>
             </div>
+            
+            <!-- Study Time -->
+            <div class="bg-white rounded-xl shadow p-6 interactive-card">
+                <h3 class="text-gray-500 text-sm font-medium mb-2">Thoi gian hoc</h3>
+                <div class="flex items-end justify-between">
+                    <span class="text-4xl font-bold text-purple-500" id="study-time">0m</span>
+                    <span class="text-gray-400">tong cong</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Daily Challenges & Leaderboard Row -->
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Daily Challenges -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-xl">🎯 Thu thach hang ngay</h3>
+                    <span class="text-sm text-gray-500" id="challenges-date"></span>
+                </div>
+                <div id="daily-challenges">
+                    <!-- Challenges will be rendered here -->
+                </div>
+            </div>
+            
+            <!-- Mini Leaderboard -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <h3 class="font-bold text-xl mb-4">🏆 Bang xep hang</h3>
+                <div id="leaderboard">
+                    <!-- Leaderboard will be rendered here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Chart -->
+        <div class="bg-white rounded-xl shadow p-6 mb-8">
+            <h3 class="font-bold text-xl mb-4">📊 Bieu do tien do</h3>
+            <div class="h-64">
+                <canvas id="progress-chart"></canvas>
+            </div>
         </div>
         
         <!-- Chapters Grid -->
-        <h2 class="text-2xl font-bold mb-6">📚 Tiến độ theo chương</h2>
+        <h2 class="text-2xl font-bold mb-6">📚 Tien do theo chuong</h2>
         
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             <!-- Chapter 1 -->
-            <div class="bg-white rounded-xl shadow overflow-hidden" data-chapter="01">
-                <div class="bg-indigo-500 h-1"></div>
+            <div class="bg-white rounded-xl shadow overflow-hidden chapter-card interactive-card" data-chapter="01">
+                <div class="bg-indigo-500 h-2"></div>
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center space-x-3">
                             <span class="text-2xl">🍷</span>
                             <div>
                                 <h3 class="font-bold">Ancol - Phenol</h3>
-                                <p class="text-gray-500 text-sm">6 buổi học</p>
+                                <p class="text-gray-500 text-sm">6 buoi hoc</p>
                             </div>
                         </div>
                         <span class="progress-text text-indigo-600 font-bold">0%</span>
@@ -107,35 +181,35 @@
                         <div class="progress-bar bg-indigo-500 h-2 rounded-full" style="width: 0%"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center text-sm">
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium theory-status">−</div>
-                            <div class="text-gray-500 text-xs">Lý thuyết</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium theory-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Ly thuyet</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium practice-status">−</div>
-                            <div class="text-gray-500 text-xs">Bài tập</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium practice-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Bai tap</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium quiz-status">−</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium quiz-status"><span class="status-icon">-</span></div>
                             <div class="text-gray-500 text-xs">Quiz</div>
                         </div>
                     </div>
                     <a href="chapters/01-ancol-phenol/theory.html" class="block mt-4 text-center bg-indigo-500 text-white py-2 rounded-lg hover:bg-indigo-600 transition">
-                        Tiếp tục học
+                        Bat dau
                     </a>
                 </div>
             </div>
             
             <!-- Chapter 2 -->
-            <div class="bg-white rounded-xl shadow overflow-hidden" data-chapter="02">
-                <div class="bg-emerald-500 h-1"></div>
+            <div class="bg-white rounded-xl shadow overflow-hidden chapter-card interactive-card" data-chapter="02">
+                <div class="bg-emerald-500 h-2"></div>
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center space-x-3">
                             <span class="text-2xl">💎</span>
                             <div>
                                 <h3 class="font-bold">Cacbon - Silic</h3>
-                                <p class="text-gray-500 text-sm">5 buổi học</p>
+                                <p class="text-gray-500 text-sm">5 buoi hoc</p>
                             </div>
                         </div>
                         <span class="progress-text text-emerald-600 font-bold">0%</span>
@@ -144,35 +218,35 @@
                         <div class="progress-bar bg-emerald-500 h-2 rounded-full" style="width: 0%"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center text-sm">
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium theory-status">−</div>
-                            <div class="text-gray-500 text-xs">Lý thuyết</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium theory-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Ly thuyet</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium practice-status">−</div>
-                            <div class="text-gray-500 text-xs">Bài tập</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium practice-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Bai tap</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium quiz-status">−</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium quiz-status"><span class="status-icon">-</span></div>
                             <div class="text-gray-500 text-xs">Quiz</div>
                         </div>
                     </div>
                     <a href="chapters/02-cacbon-silic/theory.html" class="block mt-4 text-center bg-emerald-500 text-white py-2 rounded-lg hover:bg-emerald-600 transition">
-                        Tiếp tục học
+                        Bat dau
                     </a>
                 </div>
             </div>
             
             <!-- Chapter 3 -->
-            <div class="bg-white rounded-xl shadow overflow-hidden" data-chapter="03">
-                <div class="bg-amber-500 h-1"></div>
+            <div class="bg-white rounded-xl shadow overflow-hidden chapter-card interactive-card" data-chapter="03">
+                <div class="bg-amber-500 h-2"></div>
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center space-x-3">
                             <span class="text-2xl">⚗️</span>
                             <div>
-                                <h3 class="font-bold">Điện li - pH</h3>
-                                <p class="text-gray-500 text-sm">4 buổi học</p>
+                                <h3 class="font-bold">Dien li - pH</h3>
+                                <p class="text-gray-500 text-sm">4 buoi hoc</p>
                             </div>
                         </div>
                         <span class="progress-text text-amber-600 font-bold">0%</span>
@@ -181,35 +255,35 @@
                         <div class="progress-bar bg-amber-500 h-2 rounded-full" style="width: 0%"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center text-sm">
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium theory-status">−</div>
-                            <div class="text-gray-500 text-xs">Lý thuyết</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium theory-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Ly thuyet</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium practice-status">−</div>
-                            <div class="text-gray-500 text-xs">Bài tập</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium practice-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Bai tap</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium quiz-status">−</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium quiz-status"><span class="status-icon">-</span></div>
                             <div class="text-gray-500 text-xs">Quiz</div>
                         </div>
                     </div>
                     <a href="chapters/03-dien-li-ph/theory.html" class="block mt-4 text-center bg-amber-500 text-white py-2 rounded-lg hover:bg-amber-600 transition">
-                        Tiếp tục học
+                        Bat dau
                     </a>
                 </div>
             </div>
             
             <!-- Chapter 4 -->
-            <div class="bg-white rounded-xl shadow overflow-hidden" data-chapter="04">
-                <div class="bg-rose-500 h-1"></div>
+            <div class="bg-white rounded-xl shadow overflow-hidden chapter-card interactive-card" data-chapter="04">
+                <div class="bg-rose-500 h-2"></div>
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center space-x-3">
-                            <span class="text-2xl">🌿</span>
+                            <span class="text-2xl">💨</span>
                             <div>
-                                <h3 class="font-bold">Nitơ - Photpho</h3>
-                                <p class="text-gray-500 text-sm">5 buổi học</p>
+                                <h3 class="font-bold">Nito - Photpho</h3>
+                                <p class="text-gray-500 text-sm">5 buoi hoc</p>
                             </div>
                         </div>
                         <span class="progress-text text-rose-600 font-bold">0%</span>
@@ -218,35 +292,35 @@
                         <div class="progress-bar bg-rose-500 h-2 rounded-full" style="width: 0%"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center text-sm">
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium theory-status">−</div>
-                            <div class="text-gray-500 text-xs">Lý thuyết</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium theory-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Ly thuyet</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium practice-status">−</div>
-                            <div class="text-gray-500 text-xs">Bài tập</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium practice-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Bai tap</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium quiz-status">−</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium quiz-status"><span class="status-icon">-</span></div>
                             <div class="text-gray-500 text-xs">Quiz</div>
                         </div>
                     </div>
                     <a href="chapters/04-nito-photpho/theory.html" class="block mt-4 text-center bg-rose-500 text-white py-2 rounded-lg hover:bg-rose-600 transition">
-                        Tiếp tục học
+                        Bat dau
                     </a>
                 </div>
             </div>
             
             <!-- Chapter 5 -->
-            <div class="bg-white rounded-xl shadow overflow-hidden" data-chapter="05">
-                <div class="bg-cyan-500 h-1"></div>
+            <div class="bg-white rounded-xl shadow overflow-hidden chapter-card interactive-card" data-chapter="05">
+                <div class="bg-cyan-500 h-2"></div>
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center space-x-3">
                             <span class="text-2xl">⛽</span>
                             <div>
                                 <h3 class="font-bold">Hidrocacbon</h3>
-                                <p class="text-gray-500 text-sm">6 buổi học</p>
+                                <p class="text-gray-500 text-sm">6 buoi hoc</p>
                             </div>
                         </div>
                         <span class="progress-text text-cyan-600 font-bold">0%</span>
@@ -255,35 +329,35 @@
                         <div class="progress-bar bg-cyan-500 h-2 rounded-full" style="width: 0%"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center text-sm">
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium theory-status">−</div>
-                            <div class="text-gray-500 text-xs">Lý thuyết</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium theory-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Ly thuyet</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium practice-status">−</div>
-                            <div class="text-gray-500 text-xs">Bài tập</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium practice-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Bai tap</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium quiz-status">−</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium quiz-status"><span class="status-icon">-</span></div>
                             <div class="text-gray-500 text-xs">Quiz</div>
                         </div>
                     </div>
                     <a href="chapters/05-hidrocacbon/theory.html" class="block mt-4 text-center bg-cyan-500 text-white py-2 rounded-lg hover:bg-cyan-600 transition">
-                        Tiếp tục học
+                        Bat dau
                     </a>
                 </div>
             </div>
             
             <!-- Chapter 6 -->
-            <div class="bg-white rounded-xl shadow overflow-hidden" data-chapter="06">
-                <div class="bg-purple-500 h-1"></div>
+            <div class="bg-white rounded-xl shadow overflow-hidden chapter-card interactive-card" data-chapter="06">
+                <div class="bg-purple-500 h-2"></div>
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center space-x-3">
                             <span class="text-2xl">📝</span>
                             <div>
-                                <h3 class="font-bold">Tổng ôn & Đề thi</h3>
-                                <p class="text-gray-500 text-sm">5 đề thi thử</p>
+                                <h3 class="font-bold">Tong on & De thi</h3>
+                                <p class="text-gray-500 text-sm">5 de thi thu</p>
                             </div>
                         </div>
                         <span class="progress-text text-purple-600 font-bold">0%</span>
@@ -292,42 +366,68 @@
                         <div class="progress-bar bg-purple-500 h-2 rounded-full" style="width: 0%"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center text-sm">
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium theory-status">−</div>
-                            <div class="text-gray-500 text-xs">Ôn tập</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium theory-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">On tap</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium practice-status">−</div>
-                            <div class="text-gray-500 text-xs">Đề thi</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium practice-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">De thi</div>
                         </div>
-                        <div class="p-2 bg-gray-100 rounded">
-                            <div class="font-medium quiz-status">−</div>
-                            <div class="text-gray-500 text-xs">Điểm TB</div>
+                        <div class="p-2 bg-gray-100 rounded status-box status-not-started">
+                            <div class="font-medium quiz-status"><span class="status-icon">-</span></div>
+                            <div class="text-gray-500 text-xs">Diem TB</div>
                         </div>
                     </div>
                     <a href="chapters/06-tong-on/theory.html" class="block mt-4 text-center bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600 transition">
-                        Tiếp tục học
+                        Bat dau
                     </a>
                 </div>
             </div>
         </div>
         
+        <!-- Achievements Section -->
+        <div class="bg-white rounded-xl shadow p-6 mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-xl">🏅 Thanh tuu</h3>
+                <button onclick="showAllAchievements()" class="text-primary text-sm hover:underline">Xem tat ca</button>
+            </div>
+            <div id="achievements" class="flex flex-wrap gap-3">
+                <p class="text-gray-500">Chua co thanh tuu</p>
+            </div>
+        </div>
+        
         <!-- Bottom Section -->
         <div class="grid md:grid-cols-2 gap-6">
-            <!-- Recent Activity -->
-            <div class="bg-white rounded-xl shadow p-6">
-                <h3 class="font-bold mb-4">🕐 Hoạt động gần đây</h3>
-                <div id="recent-activity">
-                    <p class="text-gray-500">Chưa có hoạt động nào</p>
-                </div>
+            <!-- AI Chat Quick Access -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl shadow p-6">
+                <h3 class="font-bold mb-4 text-xl">🤖 AI Tro Giang</h3>
+                <p class="opacity-90 mb-4">Hoi bat cu dieu gi ve Hoa hoc 11. AI se tra loi ngay lap tuc!</p>
+                <a href="ai-chat.html" class="inline-block bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                    Bat dau chat voi AI
+                </a>
             </div>
             
-            <!-- Achievements -->
+            <!-- Wrong Answers Review -->
             <div class="bg-white rounded-xl shadow p-6">
-                <h3 class="font-bold mb-4">🏆 Thành tựu</h3>
-                <div id="achievements" class="flex flex-wrap gap-2">
-                    <p class="text-gray-500">Chưa có thành tựu</p>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-xl">❌ Cau sai can xem lai</h3>
+                    <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium" id="wrong-count">0 cau</span>
                 </div>
+                <div id="wrong-answers-preview">
+                    <p class="text-gray-500">Chua co cau sai nao!</p>
+                </div>
+                <button onclick="reviewWrongAnswers()" class="mt-4 w-full py-2 border-2 border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition font-medium">
+                    On tap cau sai
+                </button>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="bg-white rounded-xl shadow p-6 mt-6">
+            <h3 class="font-bold mb-4 text-xl">📋 Hoat dong gan day</h3>
+            <div id="recent-activity">
+                <p class="text-gray-500">Chua co hoat dong nao</p>
             </div>
         </div>
     </main>
@@ -335,13 +435,266 @@
     <!-- Footer -->
     <footer class="bg-gray-800 text-white py-6 mt-12">
         <div class="max-w-7xl mx-auto px-4 text-center text-gray-400">
-            Made with ❤️ for Tễ • 2024
+            Made with ❤️ for Te • 2024 • Premium Edition
         </div>
     </footer>
+
+    <!-- All Achievements Modal -->
+    <div id="achievements-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">🏅 Tat ca thanh tuu</h2>
+                <button onclick="hideAchievementsModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="all-achievements-list" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- Achievements will be rendered here -->
+            </div>
+        </div>
+    </div>
 
     <script src="js/firebase-config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/progress.js"></script>
+    <script src="js/premium.js"></script>
     <script src="js/app.js"></script>
+    <script>
+        // Initialize Dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wait a bit for auth and premium to initialize
+            setTimeout(function() {
+                const user = getCurrentUser();
+                if (user) {
+                    loadUserProgress(user.uid || user.email);
+                    
+                    // Update user name
+                    const nameEl = document.getElementById('dashboard-user-name');
+                    if (nameEl && user.name) {
+                        nameEl.textContent = user.name;
+                    }
+                    
+                    // Update streak
+                    const streakEl = document.getElementById('dashboard-streak');
+                    if (streakEl) {
+                        streakEl.textContent = user.streak || 0;
+                    }
+                    
+                    // Update premium displays
+                    updatePremiumDashboard();
+                }
+                
+                // Set challenges date
+                const dateEl = document.getElementById('challenges-date');
+                if (dateEl) {
+                    dateEl.textContent = new Date().toLocaleDateString('vi-VN');
+                }
+            }, 500);
+        });
+        
+        function updatePremiumDashboard() {
+            // Update XP and Level in hero section
+            if (window.Premium && window.Premium.XPSystem) {
+                const progress = window.Premium.XPSystem.getProgress();
+                
+                const heroLevel = document.getElementById('hero-level');
+                const heroXP = document.getElementById('hero-xp');
+                
+                if (heroLevel) heroLevel.textContent = progress.level;
+                if (heroXP) heroXP.textContent = progress.xp;
+            }
+            
+            // Render daily challenges
+            if (window.Premium && window.Premium.DailyChallenges) {
+                window.Premium.DailyChallenges.updateUI();
+            }
+            
+            // Render leaderboard
+            if (window.Premium && window.Premium.Leaderboard) {
+                window.Premium.Leaderboard.render('leaderboard');
+            }
+            
+            // Update study time
+            if (window.Premium && window.Premium.StudyTimer) {
+                const timeEl = document.getElementById('study-time');
+                if (timeEl) {
+                    timeEl.textContent = window.Premium.StudyTimer.formatTime(
+                        window.Premium.StudyTimer.getTotalTime()
+                    );
+                }
+            }
+            
+            // Render achievements
+            renderEarnedAchievements();
+            
+            // Render wrong answers preview
+            renderWrongAnswersPreview();
+            
+            // Initialize progress chart
+            initProgressChart();
+        }
+        
+        function renderEarnedAchievements() {
+            const container = document.getElementById('achievements');
+            if (!container || !window.Premium) return;
+            
+            const earned = window.Premium.Achievements.getEarned();
+            
+            if (earned.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Chua co thanh tuu. Bat dau hoc de nhan thanh tuu!</p>';
+                return;
+            }
+            
+            container.innerHTML = earned.slice(0, 6).map(a => `
+                <div class="achievement-badge" title="${a.desc}">
+                    <span>${a.icon}</span>
+                    <span>${a.name}</span>
+                </div>
+            `).join('') + (earned.length > 6 ? `
+                <button onclick="showAllAchievements()" class="text-primary text-sm hover:underline">
+                    +${earned.length - 6} nua...
+                </button>
+            ` : '');
+        }
+        
+        function showAllAchievements() {
+            const modal = document.getElementById('achievements-modal');
+            const list = document.getElementById('all-achievements-list');
+            
+            if (!modal || !list || !window.Premium) return;
+            
+            const all = window.Premium.Achievements.getAll();
+            
+            list.innerHTML = all.map(a => `
+                <div class="p-4 rounded-xl border-2 ${a.earned ? 'border-purple-500 bg-purple-50' : 'border-gray-200 bg-gray-50 opacity-50'}">
+                    <div class="text-3xl mb-2">${a.icon}</div>
+                    <div class="font-bold ${a.earned ? 'text-purple-700' : 'text-gray-500'}">${a.name}</div>
+                    <div class="text-sm ${a.earned ? 'text-gray-600' : 'text-gray-400'}">${a.desc}</div>
+                    <div class="text-xs mt-2 ${a.earned ? 'text-amber-600' : 'text-gray-400'}">+${a.xp} XP</div>
+                </div>
+            `).join('');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function hideAchievementsModal() {
+            const modal = document.getElementById('achievements-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+        
+        function renderWrongAnswersPreview() {
+            const container = document.getElementById('wrong-answers-preview');
+            const countEl = document.getElementById('wrong-count');
+            
+            if (!container || !window.Premium) return;
+            
+            const wrongAnswers = window.Premium.Bookmarks.getWrongAnswers();
+            
+            if (countEl) {
+                countEl.textContent = `${wrongAnswers.length} cau`;
+            }
+            
+            if (wrongAnswers.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Chua co cau sai nao! Tiep tuc phat huy!</p>';
+                return;
+            }
+            
+            // Show latest 3 wrong answers
+            container.innerHTML = wrongAnswers.slice(-3).reverse().map(w => `
+                <div class="wrong-answer-card">
+                    <div class="wrong-answer-question">${w.question.substring(0, 60)}...</div>
+                    <div class="wrong-answer-info">
+                        <span class="wrong-answer-selected">Ban chon: ${w.selectedAnswer}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function reviewWrongAnswers() {
+            if (!window.Premium) return;
+            
+            const wrongAnswers = window.Premium.Bookmarks.getWrongAnswers();
+            if (wrongAnswers.length === 0) {
+                showToast('Chua co cau sai nao can xem lai!', 'info');
+                return;
+            }
+            
+            // For now, show toast. Later can create a dedicated review page
+            showToast('Tinh nang xem lai cau sai dang phat trien!', 'info');
+        }
+        
+        function initProgressChart() {
+            const ctx = document.getElementById('progress-chart');
+            if (!ctx) return;
+            
+            // Get progress data from localStorage
+            const userData = JSON.parse(localStorage.getItem('hoa11_user') || '{}');
+            const progress = userData.progress || {};
+            
+            // Calculate chapter progress
+            const chapters = ['01', '02', '03', '04', '05', '06'];
+            const chapterNames = ['Ancol-Phenol', 'Cacbon-Silic', 'Dien li-pH', 'Nito-Photpho', 'Hidrocacbon', 'Tong on'];
+            const chapterProgress = chapters.map(id => {
+                const chapterKey = `chapter-${id}`;
+                const data = progress[chapterKey] || {};
+                let progressVal = 0;
+                if (data.theory) progressVal += 50;
+                if (data.quiz >= 80) progressVal += 50;
+                else if (data.quiz > 0) progressVal += 25;
+                return progressVal;
+            });
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chapterNames,
+                    datasets: [{
+                        label: 'Tien do (%)',
+                        data: chapterProgress,
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(6, 182, 212, 0.8)',
+                            'rgba(139, 92, 246, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(79, 70, 229, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(6, 182, 212, 1)',
+                            'rgba(139, 92, 246, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 </html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Hoa 11 Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4F46E5', secondary: '#10B981' } } },
+            darkMode: 'class'
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-3xl">🧪</span>
+                    <span class="font-bold text-xl text-gray-800">Hoa 11</span>
+                    <span class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-bold">PREMIUM</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button onclick="Premium.SoundEffects.toggle()" class="control-btn text-xl">🔊</button>
+                    <button onclick="Premium.DarkMode.toggle()" class="control-btn text-xl">🌙</button>
+                    <a href="dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-2">📚 Flashcards</h1>
+            <p class="text-gray-600">Ghi nho cong thuc bang phuong phap the ghi nho</p>
+        </div>
+
+        <!-- Chapter Filter -->
+        <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <button onclick="filterChapter('all')" class="chapter-filter-btn active px-4 py-2 rounded-full bg-primary text-white" data-chapter="all">Tat ca</button>
+            <button onclick="filterChapter('01')" class="chapter-filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-chapter="01">Ancol-Phenol</button>
+            <button onclick="filterChapter('02')" class="chapter-filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-chapter="02">Cacbon-Silic</button>
+            <button onclick="filterChapter('03')" class="chapter-filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-chapter="03">Dien li-pH</button>
+            <button onclick="filterChapter('04')" class="chapter-filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-chapter="04">Nito-Photpho</button>
+            <button onclick="filterChapter('05')" class="chapter-filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-chapter="05">Hidrocacbon</button>
+        </div>
+
+        <!-- Progress -->
+        <div class="bg-white rounded-xl shadow p-4 mb-8">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-gray-600">Tien do hoc:</span>
+                <span id="card-progress" class="font-bold text-primary">0 / 0</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-primary h-2 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Flashcard Container -->
+        <div class="flashcard-container mb-8" onclick="flipCard()">
+            <div id="flashcard" class="flashcard">
+                <div class="flashcard-front">
+                    <p id="front-text">Nhan vao de bat dau!</p>
+                </div>
+                <div class="flashcard-back">
+                    <p id="back-text">Dap an se hien o day</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flashcard-controls mb-8">
+            <button onclick="prevCard()" class="flashcard-btn prev">← Truoc</button>
+            <button onclick="flipCard()" class="flashcard-btn flip">🔄 Lat the</button>
+            <button onclick="nextCard()" class="flashcard-btn next">Sau →</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-center gap-4 mb-8">
+            <button onclick="shuffleCards()" class="px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition">
+                🎲 Xao tron
+            </button>
+            <button onclick="markKnown()" class="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">
+                ✓ Da thuoc
+            </button>
+            <button onclick="markUnknown()" class="px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+                ✗ Chua thuoc
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow p-4 text-center">
+                <div id="total-cards" class="text-3xl font-bold text-primary">0</div>
+                <div class="text-gray-500 text-sm">Tong so the</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4 text-center">
+                <div id="known-cards" class="text-3xl font-bold text-green-500">0</div>
+                <div class="text-gray-500 text-sm">Da thuoc</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4 text-center">
+                <div id="unknown-cards" class="text-3xl font-bold text-red-500">0</div>
+                <div class="text-gray-500 text-sm">Chua thuoc</div>
+            </div>
+        </div>
+
+        <!-- Add Custom Flashcard -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="font-bold text-xl mb-4">➕ Them the moi</h3>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-gray-600 mb-2">Mat truoc (cau hoi):</label>
+                    <textarea id="new-front" class="w-full p-3 border rounded-lg" rows="3" placeholder="Nhap cau hoi..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-gray-600 mb-2">Mat sau (dap an):</label>
+                    <textarea id="new-back" class="w-full p-3 border rounded-lg" rows="3" placeholder="Nhap dap an..."></textarea>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <select id="new-chapter" class="p-3 border rounded-lg">
+                    <option value="01">Chuong 1: Ancol-Phenol</option>
+                    <option value="02">Chuong 2: Cacbon-Silic</option>
+                    <option value="03">Chuong 3: Dien li-pH</option>
+                    <option value="04">Chuong 4: Nito-Photpho</option>
+                    <option value="05">Chuong 5: Hidrocacbon</option>
+                </select>
+                <button onclick="addCustomCard()" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-indigo-700 transition">
+                    Them the
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/premium.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Flashcard data
+        const defaultCards = {
+            '01': [
+                { front: 'Cong thuc tong quat ancol no, don chuc, mach ho?', back: 'CnH2n+2O (tuong tu ankan them O)' },
+                { front: 'Phenol co phan ung voi NaOH khong?', back: 'CO! Phenol co tinh axit yeu, phan ung voi NaOH tao phenolat' },
+                { front: '170°C + H2SO4 dac → ?', back: 'Tach nuoc tao ANKEN (nho: 170 = 1 Anken)' },
+                { front: '140°C + H2SO4 dac → ?', back: 'Tach nuoc tao ETE (nho: 140 = 2 phan tu ete)' },
+                { front: 'Ancol bac 1 bi oxi hoa tao?', back: 'Andehit (RCHO)' },
+                { front: 'Ancol bac 2 bi oxi hoa tao?', back: 'Xeton (RCOR\')' },
+                { front: 'Glixerol lam gi voi Cu(OH)2?', back: 'Hoa tan Cu(OH)2 thanh dung dich xanh lam (co 2 -OH ke nhau)' },
+                { front: 'Phenol + Br2 tao ket tua mau gi?', back: 'TRANG (2,4,6-tribromphenol)' }
+            ],
+            '02': [
+                { front: 'CO la oxit gi?', back: 'Oxit TRUNG TINH (khong tac dung axit, bazo)' },
+                { front: 'CO2 la oxit gi?', back: 'Oxit AXIT (phan ung voi bazo, tao muoi)' },
+                { front: 'Na2CO3 bi nhiet phan khong?', back: 'KHONG! Chi muoi cacbonat kim loai yeu moi bi nhiet phan' },
+                { front: 'NaHCO3 bi nhiet phan khong?', back: 'CO! 2NaHCO3 → Na2CO3 + H2O + CO2' },
+                { front: 'SiO2 tan trong axit nao?', back: 'Chi tan trong HF: SiO2 + 4HF → SiF4 + 2H2O' },
+                { front: 'Than hoat tinh co tinh chat gi?', back: 'Hap phu tot (dien tich be mat lon)' }
+            ],
+            '03': [
+                { front: 'pH cua dung dich NaOH 0.001M?', back: 'pH = 14 - pOH = 14 - 3 = 11' },
+                { front: 'NH4Cl co moi truong gi?', back: 'MOI TRUONG AXIT (pH < 7) vi NH4+ thuy phan' },
+                { front: 'Na2CO3 co moi truong gi?', back: 'MOI TRUONG BAZO (pH > 7) vi CO3(2-) thuy phan' },
+                { front: 'NaCl co moi truong gi?', back: 'TRUNG TINH (pH = 7)' },
+                { front: 'Cong thuc tinh pH dung dich axit manh?', back: 'pH = -log[H+]' },
+                { front: 'Kw = ?', back: 'Kw = [H+][OH-] = 10^-14 (o 25°C)' }
+            ],
+            '04': [
+                { front: 'HNO3 loang tac dung voi kim loai tao khi gi?', back: 'NO (khi khong mau, hoa nau trong khong khi)' },
+                { front: 'HNO3 dac tac dung voi kim loai tao khi gi?', back: 'NO2 (khi mau nau do)' },
+                { front: 'Fe + HNO3 dac nguoi → ?', back: 'KHONG PHAN UNG! Fe bi THU DONG' },
+                { front: 'Al + HNO3 dac nguoi → ?', back: 'KHONG PHAN UNG! Al bi THU DONG' },
+                { front: 'NH3 lam quy tim chuyen mau gi?', back: 'Xanh (NH3 la bazo)' },
+                { front: 'N2 co tinh chat gi?', back: 'Kha tro o nhiet do thuong (lien ket 3 rat ben)' }
+            ],
+            '05': [
+                { front: 'Cong thuc tong quat ankan?', back: 'CnH2n+2' },
+                { front: 'Cong thuc tong quat anken?', back: 'CnH2n' },
+                { front: 'Cong thuc tong quat ankin?', back: 'CnH2n-2' },
+                { front: 'Cong thuc tong quat xicloankan?', back: 'CnH2n (giong anken nhung co vong, khong co noi doi)' },
+                { front: 'Benzen lam mat mau Br2 khong?', back: 'KHONG! Benzen can xuc tac Fe de phan ung THE' },
+                { front: 'Anken lam mat mau Br2 vi sao?', back: 'Vi phan ung CONG vao noi doi C=C' },
+                { front: 'Axetilen phan ung voi AgNO3/NH3 tao gi?', back: 'Ket tua vang (Ag2C2) - ankin-1 co H linh dong' }
+            ]
+        };
+
+        let allCards = [];
+        let currentCards = [];
+        let currentIndex = 0;
+        let knownCards = new Set();
+        let unknownCards = new Set();
+
+        function initFlashcards() {
+            // Load default cards
+            for (const [chapter, cards] of Object.entries(defaultCards)) {
+                cards.forEach((card, i) => {
+                    allCards.push({
+                        id: `${chapter}-${i}`,
+                        chapter,
+                        ...card
+                    });
+                });
+            }
+
+            // Load custom cards from Premium
+            if (window.Premium && Premium.Flashcards) {
+                for (const [chapter, cards] of Object.entries(Premium.Flashcards.userCards || {})) {
+                    cards.forEach(card => {
+                        allCards.push({
+                            id: card.id,
+                            chapter,
+                            front: card.front,
+                            back: card.back,
+                            isCustom: true
+                        });
+                    });
+                }
+            }
+
+            currentCards = [...allCards];
+            updateStats();
+            showCard();
+        }
+
+        function filterChapter(chapter) {
+            // Update button styles
+            document.querySelectorAll('.chapter-filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'text-white');
+                btn.classList.add('bg-gray-200');
+            });
+            const activeBtn = document.querySelector(`[data-chapter="${chapter}"]`);
+            activeBtn.classList.add('active', 'bg-primary', 'text-white');
+            activeBtn.classList.remove('bg-gray-200');
+
+            // Filter cards
+            if (chapter === 'all') {
+                currentCards = [...allCards];
+            } else {
+                currentCards = allCards.filter(c => c.chapter === chapter);
+            }
+
+            currentIndex = 0;
+            updateStats();
+            showCard();
+
+            if (window.Premium) Premium.SoundEffects.play('click');
+        }
+
+        function showCard() {
+            if (currentCards.length === 0) {
+                document.getElementById('front-text').textContent = 'Khong co the nao!';
+                document.getElementById('back-text').textContent = 'Chon chuong khac hoac them the moi';
+                return;
+            }
+
+            const card = currentCards[currentIndex];
+            document.getElementById('front-text').textContent = card.front;
+            document.getElementById('back-text').textContent = card.back;
+            
+            // Reset flip
+            document.getElementById('flashcard').classList.remove('flipped');
+
+            // Update progress
+            document.getElementById('card-progress').textContent = `${currentIndex + 1} / ${currentCards.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / currentCards.length) * 100}%`;
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+            if (window.Premium) Premium.SoundEffects.play('click');
+        }
+
+        function nextCard() {
+            if (currentIndex < currentCards.length - 1) {
+                currentIndex++;
+                showCard();
+                if (window.Premium) Premium.SoundEffects.play('click');
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showCard();
+                if (window.Premium) Premium.SoundEffects.play('click');
+            }
+        }
+
+        function shuffleCards() {
+            currentCards = currentCards.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            showCard();
+            if (window.Premium) Premium.SoundEffects.play('click');
+            if (typeof showToast === 'function') showToast('Da xao tron the!', 'info');
+        }
+
+        function markKnown() {
+            if (currentCards.length === 0) return;
+            const card = currentCards[currentIndex];
+            knownCards.add(card.id);
+            unknownCards.delete(card.id);
+            updateStats();
+            
+            if (window.Premium) {
+                Premium.SoundEffects.play('correct');
+                Premium.XPSystem.addXP(2, 'Thuoc 1 the');
+            }
+            
+            nextCard();
+        }
+
+        function markUnknown() {
+            if (currentCards.length === 0) return;
+            const card = currentCards[currentIndex];
+            unknownCards.add(card.id);
+            knownCards.delete(card.id);
+            updateStats();
+            
+            if (window.Premium) Premium.SoundEffects.play('click');
+            
+            nextCard();
+        }
+
+        function updateStats() {
+            document.getElementById('total-cards').textContent = currentCards.length;
+            document.getElementById('known-cards').textContent = knownCards.size;
+            document.getElementById('unknown-cards').textContent = unknownCards.size;
+        }
+
+        function addCustomCard() {
+            const front = document.getElementById('new-front').value.trim();
+            const back = document.getElementById('new-back').value.trim();
+            const chapter = document.getElementById('new-chapter').value;
+
+            if (!front || !back) {
+                if (typeof showToast === 'function') showToast('Vui long nhap day du!', 'error');
+                return;
+            }
+
+            const newCard = {
+                id: `custom-${Date.now()}`,
+                chapter,
+                front,
+                back,
+                isCustom: true
+            };
+
+            allCards.push(newCard);
+            currentCards.push(newCard);
+
+            // Save to Premium
+            if (window.Premium && Premium.Flashcards) {
+                Premium.Flashcards.addCard(chapter, front, back);
+            }
+
+            // Clear inputs
+            document.getElementById('new-front').value = '';
+            document.getElementById('new-back').value = '';
+
+            updateStats();
+            if (window.Premium) Premium.SoundEffects.play('correct');
+            if (typeof showToast === 'function') showToast('Da them the moi!', 'success');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initFlashcards, 500);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+            
+            switch(e.key) {
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+                case 'ArrowLeft':
+                    prevCard();
+                    break;
+                case 'ArrowRight':
+                    nextCard();
+                    break;
+                case '1':
+                    markKnown();
+                    break;
+                case '2':
+                    markUnknown();
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tro Giang - Hoa 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4F46E5', secondary: '#10B981' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Markdown parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .chat-container {
+            height: calc(100vh - 200px);
+            min-height: 400px;
+        }
+        .message-ai {
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+        }
+        .message-user {
+            background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+            color: white;
+        }
+        .typing-indicator span {
+            animation: typing 1.4s infinite;
+            display: inline-block;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        .message-content p { margin-bottom: 0.5rem; }
+        .message-content ul, .message-content ol { margin-left: 1.5rem; margin-bottom: 0.5rem; }
+        .message-content code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        .message-content pre { background: #1f2937; color: #f9fafb; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 0.5rem 0; }
+        .message-content strong { font-weight: 600; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl font-bold text-primary">AI</span>
+                    <span class="font-bold text-gray-800">Tro Giang Hoa 11</span>
+                    <span class="premium-badge">Premium</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button id="sound-toggle" onclick="SoundEffects.toggle()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-lg">🔊</button>
+                    <button id="dark-mode-toggle" onclick="DarkMode.toggle()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-lg">🌙</button>
+                    <a href="dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <button onclick="clearChat()" class="text-red-500 hover:text-red-700 text-sm">Xoa chat</button>
+                </div>
+            </div>
+            <!-- XP Bar -->
+            <div class="pb-2">
+                <div class="flex items-center gap-3">
+                    <span id="level-text" class="text-xs font-bold text-primary bg-indigo-100 px-2 py-1 rounded">Level 1</span>
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="xp-text" class="text-xs text-gray-500">0 / 100 XP</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-4">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl p-6 mb-4">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                    <span class="text-3xl">AI</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold">AI Tro Giang Hoa 11</h1>
+                    <p class="opacity-90">Hoi bat cu dieu gi ve Hoa hoc 11!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Questions -->
+        <div class="mb-4">
+            <p class="text-gray-500 text-sm mb-2">Cau hoi goi y:</p>
+            <div class="flex flex-wrap gap-2" id="quick-questions">
+                <button onclick="askQuestion('Cong thuc ancol no don chuc la gi?')" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm hover:bg-indigo-200 transition">Cong thuc ancol?</button>
+                <button onclick="askQuestion('Tai sao CO la oxit trung tinh?')" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm hover:bg-indigo-200 transition">CO la oxit gi?</button>
+                <button onclick="askQuestion('Cach tinh pH cua dung dich NaOH 0.001M?')" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm hover:bg-indigo-200 transition">Tinh pH NaOH?</button>
+                <button onclick="askQuestion('HNO3 loang va dac khac nhau the nao khi tac dung voi kim loai?')" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm hover:bg-indigo-200 transition">HNO3 loang vs dac?</button>
+                <button onclick="askQuestion('Lam sao nhan biet anken va ankin?')" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm hover:bg-indigo-200 transition">Nhan biet anken?</button>
+            </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Messages -->
+            <div id="chat-messages" class="chat-container overflow-y-auto p-4 space-y-4">
+                <!-- Welcome message -->
+                <div class="flex items-start space-x-3">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-indigo-600 font-bold">AI</span>
+                    </div>
+                    <div class="message-ai rounded-2xl rounded-tl-none p-4 max-w-[80%]">
+                        <p class="font-medium text-indigo-800">Xin chao! Minh la AI Tro Giang Hoa 11.</p>
+                        <p class="text-gray-700 mt-2">Minh se giup ban giai dap moi thac mac ve Hoa hoc 11. Hay hoi bat cu dieu gi ban muon biet nhe!</p>
+                        <p class="text-gray-500 text-sm mt-2">Goi y: Ban co the hoi ve cong thuc, phan ung, cach tinh toan, hoac giai thich khai niem.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t p-4 bg-gray-50">
+                <form onsubmit="sendMessage(event)" class="flex space-x-3">
+                    <input type="text" id="user-input" 
+                        class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                        placeholder="Nhap cau hoi cua ban..."
+                        autocomplete="off">
+                    <button type="submit" id="send-btn"
+                        class="bg-primary text-white px-6 py-3 rounded-xl font-semibold hover:bg-indigo-700 transition flex items-center space-x-2">
+                        <span>Gui</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
+                    </button>
+                </form>
+                <p class="text-gray-400 text-xs mt-2 text-center">AI co the sai. Hay kiem tra lai thong tin quan trong.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Load local AI config first (contains API key, not committed to git) -->
+    <script src="js/ai-config.local.js"></script>
+    <script src="js/gemini-config.js"></script>
+    <script src="js/premium.js"></script>
+    <script>
+        let chatHistory = [];
+
+        // Send message
+        async function sendMessage(event) {
+            if (event) event.preventDefault();
+            
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Clear input
+            input.value = '';
+            
+            // Add user message to UI
+            addMessageToUI(message, 'user');
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Save to history
+            chatHistory.push({ role: 'user', content: message });
+            
+            // Get AI response
+            const response = await chatWithGemini(message);
+            
+            // Remove typing indicator
+            hideTypingIndicator();
+            
+            if (response.success) {
+                addMessageToUI(response.message, 'ai');
+                chatHistory.push({ role: 'ai', content: response.message });
+                
+                // Premium XP for asking AI
+                XPSystem.addXP(5, 'Hoi AI');
+
+                // Update daily challenge
+                DailyChallenges.incrementProgress('ask-ai');
+
+                // Track questions for achievement
+                let aiQuestionCount = parseInt(localStorage.getItem('hoa11_aiQuestions') || '0') + 1;
+                localStorage.setItem('hoa11_aiQuestions', aiQuestionCount.toString());
+                if (aiQuestionCount >= 10 && !Achievements.earned.includes('ai-friend')) {
+                    Achievements.unlock('ai-friend');
+                }
+            } else {
+                addMessageToUI('Xin loi, co loi xay ra: ' + response.error, 'ai', true);
+            }
+            
+            // Save chat history
+            saveChatHistory();
+        }
+
+        // Ask quick question
+        function askQuestion(question) {
+            document.getElementById('user-input').value = question;
+            sendMessage();
+        }
+
+        // Add message to UI
+        function addMessageToUI(message, sender, isError = false) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex items-start space-x-3' + (sender === 'user' ? ' flex-row-reverse space-x-reverse' : '');
+            
+            const avatar = sender === 'user' 
+                ? '<div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white font-bold">B</span></div>'
+                : '<div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0"><span class="text-indigo-600 font-bold">AI</span></div>';
+            
+            const messageClass = sender === 'user' 
+                ? 'message-user rounded-2xl rounded-tr-none' 
+                : 'message-ai rounded-2xl rounded-tl-none' + (isError ? ' border-2 border-red-300' : '');
+            
+            // Parse markdown for AI messages
+            let content = message;
+            if (sender === 'ai' && typeof marked !== 'undefined') {
+                content = marked.parse(message);
+            }
+            
+            div.innerHTML = `
+                ${avatar}
+                <div class="${messageClass} p-4 max-w-[80%]">
+                    <div class="message-content ${sender === 'user' ? '' : 'text-gray-700'}">${sender === 'user' ? message : content}</div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.id = 'typing-indicator';
+            div.className = 'flex items-start space-x-3';
+            div.innerHTML = `
+                <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span class="text-indigo-600 font-bold">AI</span>
+                </div>
+                <div class="message-ai rounded-2xl rounded-tl-none p-4">
+                    <div class="typing-indicator">
+                        <span class="inline-block w-2 h-2 bg-indigo-400 rounded-full"></span>
+                        <span class="inline-block w-2 h-2 bg-indigo-400 rounded-full"></span>
+                        <span class="inline-block w-2 h-2 bg-indigo-400 rounded-full"></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        // Clear chat
+        function clearChat() {
+            if (confirm('Ban co chac muon xoa toan bo lich su chat?')) {
+                chatHistory = [];
+                localStorage.removeItem('hoa11_chat_history');
+                
+                const container = document.getElementById('chat-messages');
+                container.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-indigo-600 font-bold">AI</span>
+                        </div>
+                        <div class="message-ai rounded-2xl rounded-tl-none p-4 max-w-[80%]">
+                            <p class="font-medium text-indigo-800">Xin chao! Minh la AI Tro Giang Hoa 11.</p>
+                            <p class="text-gray-700 mt-2">Minh se giup ban giai dap moi thac mac ve Hoa hoc 11. Hay hoi bat cu dieu gi ban muon biet nhe!</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Save chat history
+        function saveChatHistory() {
+            localStorage.setItem('hoa11_chat_history', JSON.stringify(chatHistory));
+        }
+
+        // Load chat history
+        function loadChatHistory() {
+            const saved = localStorage.getItem('hoa11_chat_history');
+            if (saved) {
+                chatHistory = JSON.parse(saved);
+                chatHistory.forEach(msg => {
+                    addMessageToUI(msg.content, msg.role);
+                });
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChatHistory();
+            document.getElementById('user-input').focus();
+            
+            // Update XP bar display on load
+            if (typeof XPSystem !== 'undefined') {
+                XPSystem.updateDisplay();
+            }
+        });
+    </script>
+</body>
+</html>

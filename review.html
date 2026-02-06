@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xem lai cau sai - Hoa 11 Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4F46E5', secondary: '#10B981' } } },
+            darkMode: 'class'
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-3xl">🧪</span>
+                    <span class="font-bold text-xl text-gray-800">Hoa 11</span>
+                    <span class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-bold">PREMIUM</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button onclick="Premium.SoundEffects.toggle()" class="control-btn text-xl">🔊</button>
+                    <button onclick="Premium.DarkMode.toggle()" class="control-btn text-xl">🌙</button>
+                    <a href="dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-2">❌ Xem lai cau sai</h1>
+            <p class="text-gray-600">On tap nhung cau ban da tra loi sai de khong mac lai loi</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow p-4 text-center">
+                <div id="total-wrong" class="text-3xl font-bold text-red-500">0</div>
+                <div class="text-gray-500 text-sm">Tong cau sai</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4 text-center">
+                <div id="reviewed-count" class="text-3xl font-bold text-green-500">0</div>
+                <div class="text-gray-500 text-sm">Da on tap</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4 text-center">
+                <div id="need-review" class="text-3xl font-bold text-amber-500">0</div>
+                <div class="text-gray-500 text-sm">Can on lai</div>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <button onclick="filterWrong('all')" class="filter-btn active px-4 py-2 rounded-full bg-primary text-white" data-filter="all">Tat ca</button>
+            <button onclick="filterWrong('need-review')" class="filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-filter="need-review">Can on lai</button>
+            <button onclick="filterWrong('reviewed')" class="filter-btn px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-filter="reviewed">Da on</button>
+        </div>
+
+        <!-- Wrong Answers List -->
+        <div id="wrong-list" class="space-y-4">
+            <div class="bg-white rounded-xl shadow p-8 text-center">
+                <div class="text-6xl mb-4">🎉</div>
+                <h3 class="text-xl font-bold text-gray-700 mb-2">Chua co cau sai nao!</h3>
+                <p class="text-gray-500">Tiep tuc lam quiz de he thong ghi nhan cau sai.</p>
+                <a href="dashboard.html" class="inline-block mt-4 px-6 py-3 bg-primary text-white rounded-lg hover:bg-indigo-700 transition">
+                    Lam Quiz ngay
+                </a>
+            </div>
+        </div>
+
+        <!-- Practice Mode -->
+        <div id="practice-mode" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <span class="text-gray-500" id="practice-progress">Cau 1/10</span>
+                    <button onclick="exitPractice()" class="text-gray-500 hover:text-gray-700">✕ Thoat</button>
+                </div>
+                
+                <div id="practice-question" class="text-xl font-bold mb-6">Cau hoi o day</div>
+                
+                <div id="practice-options" class="space-y-3"></div>
+                
+                <div id="practice-explanation" class="hidden mt-6 p-4 rounded-lg"></div>
+                
+                <div id="practice-next" class="hidden mt-6 text-right">
+                    <button onclick="nextPractice()" class="bg-primary text-white px-6 py-2 rounded-lg">
+                        Cau tiep →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Practice Button -->
+        <div id="start-practice-container" class="mt-8 text-center hidden">
+            <button onclick="startPractice()" class="px-8 py-4 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xl font-bold rounded-xl hover:from-red-600 hover:to-pink-600 transition shadow-lg">
+                🔄 On tap tat ca cau sai
+            </button>
+        </div>
+
+        <!-- Clear All -->
+        <div class="mt-8 text-center">
+            <button onclick="clearAllWrong()" class="text-red-500 hover:text-red-700 text-sm">
+                🗑️ Xoa tat ca cau sai
+            </button>
+        </div>
+    </main>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/premium.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let wrongAnswers = [];
+        let filteredAnswers = [];
+        let practiceIndex = 0;
+        let practiceAnswers = [];
+
+        function loadWrongAnswers() {
+            if (window.Premium && Premium.Bookmarks) {
+                wrongAnswers = Premium.Bookmarks.getWrongAnswers() || [];
+            } else {
+                wrongAnswers = JSON.parse(localStorage.getItem('hoa11_wrongAnswers') || '[]');
+            }
+            
+            filteredAnswers = [...wrongAnswers];
+            updateStats();
+            renderList();
+        }
+
+        function updateStats() {
+            const reviewed = wrongAnswers.filter(w => w.reviewCount > 0).length;
+            const needReview = wrongAnswers.filter(w => !w.reviewCount || w.reviewCount === 0).length;
+            
+            document.getElementById('total-wrong').textContent = wrongAnswers.length;
+            document.getElementById('reviewed-count').textContent = reviewed;
+            document.getElementById('need-review').textContent = needReview;
+            
+            // Show/hide practice button
+            const practiceContainer = document.getElementById('start-practice-container');
+            if (wrongAnswers.length > 0) {
+                practiceContainer.classList.remove('hidden');
+            } else {
+                practiceContainer.classList.add('hidden');
+            }
+        }
+
+        function filterWrong(filter) {
+            // Update button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'text-white');
+                btn.classList.add('bg-gray-200');
+            });
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active', 'bg-primary', 'text-white');
+            document.querySelector(`[data-filter="${filter}"]`).classList.remove('bg-gray-200');
+
+            switch(filter) {
+                case 'need-review':
+                    filteredAnswers = wrongAnswers.filter(w => !w.reviewCount || w.reviewCount === 0);
+                    break;
+                case 'reviewed':
+                    filteredAnswers = wrongAnswers.filter(w => w.reviewCount > 0);
+                    break;
+                default:
+                    filteredAnswers = [...wrongAnswers];
+            }
+
+            renderList();
+        }
+
+        function renderList() {
+            const container = document.getElementById('wrong-list');
+            
+            if (filteredAnswers.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-xl shadow p-8 text-center">
+                        <div class="text-6xl mb-4">🎉</div>
+                        <h3 class="text-xl font-bold text-gray-700 mb-2">Khong co cau sai nao!</h3>
+                        <p class="text-gray-500">Tuyet voi! Tiep tuc hoc tot nhe.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredAnswers.map((w, index) => `
+                <div class="bg-white rounded-xl shadow p-6 wrong-card" data-id="${w.id}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">${w.chapter || 'Chuong ?'}</span>
+                                ${w.reviewCount > 0 ? '<span class="bg-green-100 text-green-600 text-xs px-2 py-1 rounded">Da on ' + w.reviewCount + ' lan</span>' : '<span class="bg-red-100 text-red-600 text-xs px-2 py-1 rounded">Chua on</span>'}
+                            </div>
+                            <h3 class="font-bold text-lg mb-3">${w.question || 'Cau hoi'}</h3>
+                            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                                ${w.options ? w.options.map((opt, i) => `
+                                    <div class="p-3 rounded-lg border-2 ${i === w.correct ? 'border-green-500 bg-green-50' : i === w.selectedAnswer || opt === w.selectedAnswer ? 'border-red-500 bg-red-50' : 'border-gray-200'}">
+                                        <span class="font-medium">${String.fromCharCode(65 + i)}.</span> ${opt}
+                                        ${i === w.correct ? '<span class="text-green-600 ml-2">✓ Dung</span>' : ''}
+                                        ${(i === w.selectedAnswer || opt === w.selectedAnswer) && i !== w.correct ? '<span class="text-red-600 ml-2">✗ Ban chon</span>' : ''}
+                                    </div>
+                                `).join('') : '<p class="text-gray-500">Khong co thong tin dap an</p>'}
+                            </div>
+                            ${w.explanation ? `
+                                <div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded">
+                                    <strong class="text-blue-700">Giai thich:</strong>
+                                    <p class="text-blue-600">${w.explanation}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button onclick="removeWrong('${w.id}')" class="text-gray-400 hover:text-red-500 ml-4" title="Xoa cau nay">
+                            🗑️
+                        </button>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <button onclick="markReviewed('${w.id}')" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 text-sm">
+                            ✓ Danh dau da hieu
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeWrong(id) {
+            if (!confirm('Ban co chac muon xoa cau nay?')) return;
+            
+            if (window.Premium && Premium.Bookmarks) {
+                Premium.Bookmarks.removeWrongAnswer(id);
+            }
+            
+            wrongAnswers = wrongAnswers.filter(w => w.id !== id);
+            filteredAnswers = filteredAnswers.filter(w => w.id !== id);
+            localStorage.setItem('hoa11_wrongAnswers', JSON.stringify(wrongAnswers));
+            
+            updateStats();
+            renderList();
+            
+            if (typeof showToast === 'function') showToast('Da xoa!', 'success');
+        }
+
+        function markReviewed(id) {
+            const wrong = wrongAnswers.find(w => w.id === id);
+            if (wrong) {
+                wrong.reviewCount = (wrong.reviewCount || 0) + 1;
+                wrong.lastReviewed = new Date().toISOString();
+                
+                if (window.Premium && Premium.Bookmarks) {
+                    Premium.Bookmarks.markReviewed(id);
+                }
+                localStorage.setItem('hoa11_wrongAnswers', JSON.stringify(wrongAnswers));
+                
+                // Give XP
+                if (window.Premium) {
+                    Premium.XPSystem.addXP(5, 'On tap cau sai');
+                    Premium.SoundEffects.play('correct');
+                }
+            }
+            
+            updateStats();
+            renderList();
+            
+            if (typeof showToast === 'function') showToast('Da danh dau da on!', 'success');
+        }
+
+        function clearAllWrong() {
+            if (!confirm('Ban co chac muon xoa TAT CA cau sai? Khong the hoan tac!')) return;
+            
+            wrongAnswers = [];
+            filteredAnswers = [];
+            localStorage.setItem('hoa11_wrongAnswers', JSON.stringify([]));
+            
+            if (window.Premium && Premium.Bookmarks) {
+                Premium.Bookmarks.wrongAnswers = [];
+                localStorage.setItem('hoa11_wrongAnswers', '[]');
+            }
+            
+            updateStats();
+            renderList();
+            
+            if (typeof showToast === 'function') showToast('Da xoa tat ca!', 'success');
+        }
+
+        function startPractice() {
+            if (wrongAnswers.length === 0) return;
+            
+            practiceAnswers = [...wrongAnswers].sort(() => Math.random() - 0.5);
+            practiceIndex = 0;
+            
+            document.getElementById('wrong-list').classList.add('hidden');
+            document.getElementById('start-practice-container').classList.add('hidden');
+            document.getElementById('practice-mode').classList.remove('hidden');
+            
+            loadPracticeQuestion();
+        }
+
+        function loadPracticeQuestion() {
+            const q = practiceAnswers[practiceIndex];
+            
+            document.getElementById('practice-progress').textContent = `Cau ${practiceIndex + 1}/${practiceAnswers.length}`;
+            document.getElementById('practice-question').textContent = q.question || 'Cau hoi';
+            
+            const optionsContainer = document.getElementById('practice-options');
+            if (q.options) {
+                optionsContainer.innerHTML = q.options.map((opt, i) => `
+                    <div class="quiz-option border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:bg-indigo-50 hover:border-indigo-300 transition" onclick="selectPracticeAnswer(${i})">
+                        <span class="font-medium">${String.fromCharCode(65 + i)}.</span> ${opt}
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('practice-explanation').classList.add('hidden');
+            document.getElementById('practice-next').classList.add('hidden');
+        }
+
+        function selectPracticeAnswer(index) {
+            const q = practiceAnswers[practiceIndex];
+            const isCorrect = index === q.correct;
+            const options = document.querySelectorAll('#practice-options .quiz-option');
+            
+            options.forEach((opt, i) => {
+                opt.classList.remove('hover:bg-indigo-50', 'hover:border-indigo-300', 'cursor-pointer');
+                opt.onclick = null;
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === index && !isCorrect) opt.classList.add('incorrect');
+            });
+            
+            // Mark as reviewed
+            markReviewed(q.id);
+            
+            // Play sound
+            if (window.Premium) {
+                if (isCorrect) {
+                    Premium.SoundEffects.play('correct');
+                    Premium.XPSystem.addXP(10, 'On tap dung');
+                } else {
+                    Premium.SoundEffects.play('incorrect');
+                }
+            }
+            
+            // Show explanation
+            const exp = document.getElementById('practice-explanation');
+            exp.innerHTML = `<strong class="${isCorrect ? 'text-green-600' : 'text-red-600'}">${isCorrect ? '✓ Dung!' : '✗ Sai!'}</strong> ${q.explanation || ''}`;
+            exp.className = `mt-6 p-4 rounded-lg ${isCorrect ? 'success-box' : 'error-box'}`;
+            exp.classList.remove('hidden');
+            
+            document.getElementById('practice-next').classList.remove('hidden');
+        }
+
+        function nextPractice() {
+            practiceIndex++;
+            if (practiceIndex < practiceAnswers.length) {
+                loadPracticeQuestion();
+            } else {
+                exitPractice();
+                if (window.Premium) {
+                    Premium.Confetti.create(50);
+                    Premium.SoundEffects.play('complete');
+                }
+                if (typeof showToast === 'function') showToast('Hoan thanh on tap!', 'success');
+            }
+        }
+
+        function exitPractice() {
+            document.getElementById('practice-mode').classList.add('hidden');
+            document.getElementById('wrong-list').classList.remove('hidden');
+            document.getElementById('start-practice-container').classList.remove('hidden');
+            loadWrongAnswers();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(loadWrongAnswers, 500);
+        });
+    </script>
+</body>
+</html>

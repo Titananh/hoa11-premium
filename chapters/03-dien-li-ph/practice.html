@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Dien li - pH | Hoa 11 Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: '#F59E0B' } } }, darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="../../index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl">🧪</span>
+                    <span class="font-bold text-gray-800">Hoa 11</span>
+                    <span class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-bold">PREMIUM</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button onclick="Premium.SoundEffects.toggle()" class="control-btn text-xl">🔊</button>
+                    <button onclick="Premium.DarkMode.toggle()" class="control-btn text-xl">🌙</button>
+                    <a href="../../dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <a href="theory.html" class="text-amber-600 hover:underline">Xem lai ly thuyet</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-2xl p-8 mb-8 relative overflow-hidden">
+            <div class="absolute top-4 right-4 flex items-center gap-2">
+                <div class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm"><span id="current-streak">🔥 0</span></div>
+                <div class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm"><span id="xp-earned">+0 XP</span></div>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">Quiz: Dien li - pH</h1>
+            <p class="opacity-90">15 cau hoi - Tinh pH, moi truong muoi</p>
+            <div class="flex items-center space-x-4 mt-4 text-sm">
+                <span id="quiz-progress">Cau 1/15</span><span>|</span>
+                <span id="quiz-score">Dung: 0</span><span>|</span>
+                <span id="quiz-timer">00:00</span>
+            </div>
+            <div class="w-full bg-white/20 rounded-full h-2 mt-4">
+                <div id="progress-bar" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 6.67%"></div>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-8 relative"></div>
+        <div id="quiz-results" class="hidden bg-white rounded-xl shadow-lg p-8 text-center">
+            <div id="result-emoji" class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold mb-4">Ket qua!</h2>
+            <div id="final-score" class="text-6xl font-bold text-amber-600 mb-2">0%</div>
+            <div id="xp-total" class="text-2xl text-amber-500 font-bold mb-4">+0 XP</div>
+            <p id="score-message" class="text-gray-600 mb-6"></p>
+            <div class="grid grid-cols-3 gap-4 mb-8">
+                <div class="bg-green-100 p-4 rounded-xl"><div id="correct-count" class="text-3xl font-bold text-green-600">0</div><div class="text-green-700 text-sm">Dung</div></div>
+                <div class="bg-red-100 p-4 rounded-xl"><div id="wrong-count" class="text-3xl font-bold text-red-600">0</div><div class="text-red-700 text-sm">Sai</div></div>
+                <div class="bg-blue-100 p-4 rounded-xl"><div id="time-spent" class="text-3xl font-bold text-blue-600">0:00</div><div class="text-blue-700 text-sm">Thoi gian</div></div>
+            </div>
+            <div class="share-buttons mb-6">
+                <button onclick="shareToFacebook()" class="share-btn facebook">📘 Chia se</button>
+                <button onclick="copyResult()" class="share-btn copy">📋 Copy</button>
+            </div>
+            <div class="flex justify-center space-x-4">
+                <button onclick="restartQuiz()" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600">Lam lai</button>
+                <a href="../../dashboard.html" class="bg-amber-500 text-white px-6 py-3 rounded-lg hover:bg-amber-600">Ve Dashboard</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../js/firebase-config.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/progress.js"></script>
+    <script src="../../js/premium.js"></script>
+    <script src="../../js/app.js"></script>
+    <script>
+        const CHAPTER_ID = 'chapter-03';
+        const CHAPTER_NAME = 'Dien li-pH';
+        
+        const quizData = [
+            { id: 'c03-q01', question: "pH cua dung dich NaOH 0,001M la:", options: ["3", "11", "7", "4"], correct: 1, explanation: "NaOH 0.001M -> [OH-] = 10^-3 -> pOH = 3 -> pH = 14 - 3 = 11. Loi Te: pH = -log[OH-] la SAI!" },
+            { id: 'c03-q02', question: "Dung dich NH4Cl co moi truong:", options: ["Axit (pH < 7)", "Bazo (pH > 7)", "Trung tinh (pH = 7)", "Khong xac dinh"], correct: 0, explanation: "NH4+ thuy phan -> NH3 + H+ -> moi truong axit" },
+            { id: 'c03-q03', question: "Dung dich Na2CO3 co moi truong:", options: ["Axit", "Bazo", "Trung tinh", "Luong tinh"], correct: 1, explanation: "CO3(2-) + H2O -> HCO3- + OH- -> moi truong bazo" },
+            { id: 'c03-q04', question: "Chat dien li manh la:", options: ["CH3COOH", "NH3", "HCl", "H2S"], correct: 2, explanation: "HCl dien li hoan toan -> chat dien li manh" },
+            { id: 'c03-q05', question: "Cong thuc tinh pH dung dich axit manh:", options: ["pH = -log[OH-]", "pH = -log[H+]", "pH = log[H+]", "pH = 14 + log[H+]"], correct: 1, explanation: "pH = -log[H+] la cong thuc co ban" },
+            { id: 'c03-q06', question: "Dung dich NaCl co pH:", options: ["< 7", "> 7", "= 7", "Khong xac dinh"], correct: 2, explanation: "NaCl la muoi cua axit manh va bazo manh -> trung tinh pH = 7" },
+            { id: 'c03-q07', question: "Dung dich CH3COONa co moi truong:", options: ["Axit", "Bazo", "Trung tinh", "Tuy nong do"], correct: 1, explanation: "CH3COO- + H2O -> CH3COOH + OH- -> moi truong bazo" },
+            { id: 'c03-q08', question: "pH cua dung dich HCl 0,01M la:", options: ["1", "2", "12", "13"], correct: 1, explanation: "[H+] = 0.01 = 10^-2 -> pH = 2" },
+            { id: 'c03-q09', question: "Chat nao la axit theo Bronsted?", options: ["NaOH", "HCl", "NaCl", "H2O"], correct: 1, explanation: "Axit Bronsted la chat cho proton H+. HCl -> H+ + Cl-" },
+            { id: 'c03-q10', question: "Khi pha loang dung dich axit, pH se:", options: ["Tang", "Giam", "Khong doi", "Tuy loai axit"], correct: 0, explanation: "Pha loang -> [H+] giam -> pH tang (tien ve 7)" },
+            { id: 'c03-q11', question: "Nuoc nguyen chat co pH:", options: ["0", "7", "14", "Khong xac dinh"], correct: 1, explanation: "Nuoc nguyen chat co [H+] = [OH-] = 10^-7 -> pH = 7" },
+            { id: 'c03-q12', question: "Dung dich co pH = 3 co tinh:", options: ["Axit manh", "Axit yeu", "Bazo", "Trung tinh"], correct: 0, explanation: "pH = 3 < 7 -> axit. pH cang nho -> axit cang manh" },
+            { id: 'c03-q13', question: "Chat nao la bazo theo Bronsted?", options: ["HNO3", "NH3", "NaCl", "CO2"], correct: 1, explanation: "Bazo Bronsted la chat nhan proton H+. NH3 + H+ -> NH4+" },
+            { id: 'c03-q14', question: "Tich so ion cua nuoc Kw = ?", options: ["10^-7", "10^-14", "10^7", "7"], correct: 1, explanation: "Kw = [H+][OH-] = 10^-14 (o 25 do C)" },
+            { id: 'c03-q15', question: "Dung dich FeCl3 co moi truong:", options: ["Axit", "Bazo", "Trung tinh", "Luong tinh"], correct: 0, explanation: "Fe3+ + H2O -> Fe(OH)3 + H+ -> moi truong axit" }
+        ];
+
+        let currentQuestion = 0, score = 0, userAnswers = [], correctStreak = 0, totalXPEarned = 0;
+        let startTime = Date.now(), timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('quiz-timer').textContent = `${Math.floor(elapsed/60).toString().padStart(2,'0')}:${(elapsed%60).toString().padStart(2,'0')}`;
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            const isBookmarked = window.Premium && Premium.Bookmarks.isBookmarked(q.id);
+            document.getElementById('quiz-container').innerHTML = `
+                <button onclick="toggleBookmark('${q.id}')" class="bookmark-btn ${isBookmarked ? 'active' : ''}">${isBookmarked ? '⭐' : '☆'}</button>
+                <h3 class="text-xl font-bold mb-6 pr-12">Cau ${currentQuestion + 1}: ${q.question}</h3>
+                <div class="space-y-3">${q.options.map((opt, i) => `
+                    <div class="quiz-option border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:bg-amber-50 hover:border-amber-300 transition" onclick="selectAnswer(${i})">
+                        <span class="font-medium">${String.fromCharCode(65 + i)}.</span> ${opt}
+                    </div>`).join('')}</div>
+                <div id="explanation" class="hidden mt-6 p-4 rounded-lg"></div>
+                <div id="next-btn" class="hidden mt-6 text-right">
+                    <button onclick="nextQuestion()" class="bg-amber-500 text-white px-6 py-2 rounded-lg hover:bg-amber-600">
+                        ${currentQuestion < quizData.length - 1 ? 'Cau tiep theo →' : 'Xem ket qua 🎉'}
+                    </button>
+                </div>`;
+            document.getElementById('quiz-progress').textContent = `Cau ${currentQuestion + 1}/${quizData.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+        }
+
+        function toggleBookmark(questionId) {
+            if (!window.Premium) return;
+            const q = quizData.find(q => q.id === questionId);
+            if (Premium.Bookmarks.isBookmarked(questionId)) Premium.Bookmarks.removeBookmark(questionId);
+            else Premium.Bookmarks.addBookmark({id: questionId, question: q.question, options: q.options, correct: q.correct, explanation: q.explanation, chapter: CHAPTER_NAME});
+            const btn = document.querySelector('.bookmark-btn');
+            btn.innerHTML = Premium.Bookmarks.isBookmarked(questionId) ? '⭐' : '☆';
+            btn.classList.toggle('active', Premium.Bookmarks.isBookmarked(questionId));
+            Premium.SoundEffects.play('click');
+        }
+
+        function selectAnswer(index) {
+            if (userAnswers[currentQuestion] !== undefined) return;
+            userAnswers[currentQuestion] = index;
+            const q = quizData[currentQuestion], isCorrect = index === q.correct;
+            document.querySelectorAll('.quiz-option').forEach((opt, i) => {
+                opt.classList.remove('hover:bg-amber-50', 'hover:border-amber-300', 'cursor-pointer');
+                opt.onclick = null;
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === index && !isCorrect) opt.classList.add('incorrect');
+            });
+            if (isCorrect) {
+                score++; correctStreak++;
+                document.getElementById('quiz-score').textContent = `Dung: ${score}`;
+                document.getElementById('current-streak').textContent = `🔥 ${correctStreak}`;
+                if (window.Premium) {
+                    totalXPEarned += Premium.XPSystem.REWARDS.correctAnswer + (correctStreak >= 3 ? 5 : 0);
+                    document.getElementById('xp-earned').textContent = `+${totalXPEarned} XP`;
+                    Premium.handleCorrectAnswer(q, CHAPTER_NAME);
+                    if (correctStreak >= 5) Premium.Confetti.create(correctStreak * 10);
+                }
+            } else {
+                correctStreak = 0;
+                document.getElementById('current-streak').textContent = `🔥 0`;
+                if (window.Premium) { totalXPEarned += Premium.XPSystem.REWARDS.incorrectAnswer; Premium.handleIncorrectAnswer(q, q.options[index], CHAPTER_NAME); }
+            }
+            const explanation = document.getElementById('explanation');
+            explanation.innerHTML = `<strong class="${isCorrect ? 'text-green-600' : 'text-red-600'}">${isCorrect ? '✓ Dung!' : '✗ Sai!'}</strong> ${q.explanation}`;
+            explanation.className = `mt-6 p-4 rounded-lg ${isCorrect ? 'success-box' : 'error-box'}`;
+            explanation.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; if (currentQuestion < quizData.length) loadQuestion(); else showResults(); }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = percentage + '%';
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('wrong-count').textContent = quizData.length - score;
+            document.getElementById('time-spent').textContent = `${Math.floor(elapsed/60)}:${(elapsed%60).toString().padStart(2,'0')}`;
+            if (window.Premium) {
+                let bonusXP = Premium.XPSystem.REWARDS.completeQuiz;
+                if (percentage === 100) bonusXP += Premium.XPSystem.REWARDS.perfectQuiz;
+                totalXPEarned += bonusXP;
+                Premium.XPSystem.addXP(bonusXP, 'Hoan thanh Quiz');
+                Premium.Achievements.check('quizScore', percentage);
+                if (percentage >= 80) { Premium.Confetti.create(100); Premium.SoundEffects.play('complete'); }
+            }
+            document.getElementById('xp-total').textContent = `+${totalXPEarned} XP`;
+            let emoji = percentage >= 90 ? '🏆' : percentage >= 70 ? '🎉' : percentage >= 50 ? '💪' : '📚';
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('score-message').textContent = percentage >= 70 ? 'Tot lam!' : 'Can on lai!';
+            if (typeof saveQuizResult === 'function') saveQuizResult(CHAPTER_ID, percentage, quizData.length, score, userAnswers);
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0; score = 0; userAnswers = []; correctStreak = 0; totalXPEarned = 0; startTime = Date.now();
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-score').textContent = 'Dung: 0';
+            document.getElementById('current-streak').textContent = '🔥 0';
+            document.getElementById('xp-earned').textContent = '+0 XP';
+            startTimer(); loadQuestion();
+        }
+
+        function shareToFacebook() { if (window.Premium) Premium.Share.toFacebook(Math.round((score/quizData.length)*100), CHAPTER_NAME); }
+        function copyResult() { navigator.clipboard.writeText(`Dat ${Math.round((score/quizData.length)*100)}% - ${CHAPTER_NAME}! +${totalXPEarned} XP`); if(typeof showToast==='function') showToast('Da copy!','success'); }
+
+        document.addEventListener('DOMContentLoaded', () => { startTimer(); loadQuestion(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tong on: Hoa 11 | Hoa 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: '#8B5CF6' } } } }
+    </script>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="../../index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl">🧪</span>
+                    <span class="font-bold text-gray-800">Hoa 11</span>
+                    <span class="premium-badge">Premium</span>
+                </a>
+                
+                <div class="flex items-center space-x-3">
+                    <button id="sound-toggle" onclick="SoundEffects.toggle()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-lg">🔊</button>
+                    <button id="dark-mode-toggle" onclick="DarkMode.toggle()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-lg">🌙</button>
+                    <a href="../../dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <a href="practice.html" class="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm">Lam de thi</a>
+                </div>
+            </div>
+            
+            <!-- XP Bar -->
+            <div class="pb-2">
+                <div class="flex items-center gap-3">
+                    <span id="level-text" class="text-xs font-bold text-purple-500 bg-purple-50 px-2 py-1 rounded">Level 1</span>
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="xp-text" class="text-xs text-gray-500">0 / 100 XP</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-2xl p-8 mb-8">
+            <div class="text-purple-200 text-sm mb-2">Chuong 6 - Tong on</div>
+            <h1 class="text-3xl font-bold mb-2">Tong on Hoa 11</h1>
+            <p class="opacity-90">On tap toan bo kien thuc + De thi thu</p>
+        </div>
+
+        <!-- Quick Review -->
+        <article class="bg-white rounded-xl shadow p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6">25 LOI SAI CUA TE - CAN NHO!</h2>
+            
+            <div class="space-y-4">
+                <div class="error-box">
+                    <strong>1. Ancol CnH2nO</strong> -> DUNG: CnH2n+2O
+                </div>
+                <div class="error-box">
+                    <strong>2. Phenol khong + NaOH</strong> -> DUNG: Phenol + NaOH OK
+                </div>
+                <div class="error-box">
+                    <strong>3. Glixerol C3H6(OH)3</strong> -> DUNG: C3H8O3
+                </div>
+                <div class="error-box">
+                    <strong>4. 170 do C -> Ete</strong> -> DUNG: 170 do C -> Anken, 140 do C -> Ete
+                </div>
+                <div class="error-box">
+                    <strong>5. CO la oxit axit</strong> -> DUNG: CO la oxit TRUNG TINH
+                </div>
+                <div class="error-box">
+                    <strong>6. Na2CO3 bi nhiet phan</strong> -> DUNG: KHONG bi nhiet phan
+                </div>
+                <div class="error-box">
+                    <strong>7. SiO2 khong tan axit</strong> -> DUNG: Tan trong HF
+                </div>
+                <div class="error-box">
+                    <strong>8. pH NaOH 0,001M = 3</strong> -> DUNG: pH = 11
+                </div>
+                <div class="error-box">
+                    <strong>9. NH4Cl pH = 7</strong> -> DUNG: pH < 7 (axit)
+                </div>
+                <div class="error-box">
+                    <strong>10. HNO3 loang -> NO2</strong> -> DUNG: Loang -> NO, Dac -> NO2
+                </div>
+                <div class="error-box">
+                    <strong>11. Fe + HNO3 dac nguoi OK</strong> -> DUNG: Fe THU DONG
+                </div>
+                <div class="error-box">
+                    <strong>12. Xicloankan CnH2n+2</strong> -> DUNG: CnH2n
+                </div>
+            </div>
+        </article>
+
+        <!-- Cheat Sheet -->
+        <div class="bg-white rounded-xl shadow p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6">CHEAT SHEET - CONG THUC QUAN TRONG</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="formula-box">
+                    <strong>ANCOL - PHENOL</strong><br>
+                    - Ancol no, don chuc: CnH2n+2O<br>
+                    - Phenol: C6H5OH + NaOH OK<br>
+                    - 140 do C: Ete, 170 do C: Anken
+                </div>
+                
+                <div class="formula-box">
+                    <strong>CACBON - SILIC</strong><br>
+                    - CO: oxit trung tinh<br>
+                    - Na2CO3, K2CO3: khong nhiet phan<br>
+                    - SiO2 + HF -> SiF4 + H2O
+                </div>
+                
+                <div class="formula-box">
+                    <strong>DIEN LI - pH</strong><br>
+                    - pH = -lg[H+]<br>
+                    - pH + pOH = 14<br>
+                    - AM+BY: pH<7, AY+BM: pH>7
+                </div>
+                
+                <div class="formula-box">
+                    <strong>NITO - PHOTPHO</strong><br>
+                    - HNO3 loang -> NO<br>
+                    - HNO3 dac -> NO2<br>
+                    - Fe, Al, Cr thu dong dac nguoi
+                </div>
+                
+                <div class="formula-box">
+                    <strong>HIDROCACBON</strong><br>
+                    - Ankan: CnH2n+2 (the)<br>
+                    - Anken: CnH2n (cong)<br>
+                    - Ankin: CnH2n-2<br>
+                    - Benzen: C6H6
+                </div>
+                
+                <div class="success-box">
+                    <strong>NHAN BIET</strong><br>
+                    - Anken: mat mau Br2<br>
+                    - Ankin-1: ket tua vang AgNO3/NH3<br>
+                    - Phenol: tim voi FeCl3
+                </div>
+            </div>
+        </div>
+
+        <!-- Links to Chapters -->
+        <div class="bg-white rounded-xl shadow p-8">
+            <h2 class="text-2xl font-bold mb-6">ON LAI TUNG CHUONG</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a href="../01-ancol-phenol/theory.html" class="block p-4 border-2 border-indigo-200 rounded-lg hover:bg-indigo-50 transition">
+                    <div class="font-bold text-indigo-600">Chuong 1</div>
+                    <div class="text-gray-600">Ancol - Phenol</div>
+                </a>
+                <a href="../02-cacbon-silic/theory.html" class="block p-4 border-2 border-emerald-200 rounded-lg hover:bg-emerald-50 transition">
+                    <div class="font-bold text-emerald-600">Chuong 2</div>
+                    <div class="text-gray-600">Cacbon - Silic</div>
+                </a>
+                <a href="../03-dien-li-ph/theory.html" class="block p-4 border-2 border-amber-200 rounded-lg hover:bg-amber-50 transition">
+                    <div class="font-bold text-amber-600">Chuong 3</div>
+                    <div class="text-gray-600">Dien li - pH</div>
+                </a>
+                <a href="../04-nito-photpho/theory.html" class="block p-4 border-2 border-rose-200 rounded-lg hover:bg-rose-50 transition">
+                    <div class="font-bold text-rose-600">Chuong 4</div>
+                    <div class="text-gray-600">Nito - Photpho</div>
+                </a>
+                <a href="../05-hidrocacbon/theory.html" class="block p-4 border-2 border-cyan-200 rounded-lg hover:bg-cyan-50 transition">
+                    <div class="font-bold text-cyan-600">Chuong 5</div>
+                    <div class="text-gray-600">Hidrocacbon</div>
+                </a>
+                <a href="practice.html" class="block p-4 border-2 border-purple-200 rounded-lg hover:bg-purple-50 transition bg-purple-50">
+                    <div class="font-bold text-purple-600">De thi thu</div>
+                    <div class="text-gray-600">Tong hop 5 chuong</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Flashcards Mini Section -->
+        <div class="bg-white rounded-xl shadow p-6 mt-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <span>🎴</span> Flashcards nhanh
+                </h3>
+                <span class="text-sm text-gray-500" id="flashcard-count">0 the</span>
+            </div>
+            <div id="flashcards-container" class="space-y-3">
+                <!-- Flashcards loaded by JS -->
+            </div>
+            <div class="mt-4 text-center">
+                <a href="../../flashcards.html?chapter=06" class="text-purple-500 hover:underline text-sm">Xem tat ca flashcards →</a>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="bg-white rounded-xl shadow p-6 mt-6">
+            <h3 class="font-bold text-lg flex items-center gap-2 mb-4">
+                <span>📝</span> Ghi chu cua ban
+            </h3>
+            <textarea id="chapter-notes" 
+                class="w-full h-32 p-4 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none resize-none"
+                placeholder="Viet ghi chu cua ban ve chuong nay..."></textarea>
+            <div class="flex justify-between items-center mt-3">
+                <span class="text-sm text-gray-400" id="notes-status">Tu dong luu</span>
+                <button onclick="saveNotes()" class="text-purple-500 hover:text-purple-600 text-sm font-medium">Luu ngay</button>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-between items-center">
+            <a href="../../dashboard.html" class="text-gray-600"><- Quay lai</a>
+            <div class="flex space-x-4">
+                <button onclick="markTheoryCompleteWithXP()" class="bg-purple-500 text-white px-6 py-3 rounded-lg hover:bg-purple-600 transition flex items-center gap-2">
+                    <span>Hoan thanh on tap</span>
+                    <span class="bg-white/20 px-2 py-1 rounded text-xs">+50 XP</span>
+                </button>
+                <a href="practice.html" class="bg-primary text-white px-6 py-3 rounded-lg">Lam de thi thu -></a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-400">Made for Te - 2024</div>
+    </footer>
+
+    <script src="../../js/firebase-config.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/progress.js"></script>
+    <script src="../../js/app.js"></script>
+    <script src="../../js/premium.js"></script>
+    <script>
+        // Chapter config
+        const CHAPTER_ID = '06';
+        const CHAPTER_NAME = 'Tong on Hoa 11';
+
+        // Initialize XP display
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof XPSystem !== 'undefined') {
+                XPSystem.updateDisplay();
+            }
+            loadNotes();
+            loadFlashcardsMini();
+        });
+
+        // Notes functionality
+        function loadNotes() {
+            const notes = localStorage.getItem(`notes-chapter-${CHAPTER_ID}`);
+            if (notes) {
+                document.getElementById('chapter-notes').value = notes;
+            }
+        }
+
+        function saveNotes() {
+            const notes = document.getElementById('chapter-notes').value;
+            localStorage.setItem(`notes-chapter-${CHAPTER_ID}`, notes);
+            const status = document.getElementById('notes-status');
+            status.textContent = 'Da luu!';
+            status.classList.add('text-green-500');
+            setTimeout(() => {
+                status.textContent = 'Tu dong luu';
+                status.classList.remove('text-green-500');
+            }, 2000);
+        }
+
+        // Auto-save notes
+        let notesTimeout;
+        document.getElementById('chapter-notes').addEventListener('input', function() {
+            clearTimeout(notesTimeout);
+            notesTimeout = setTimeout(saveNotes, 1000);
+        });
+
+        // Load mini flashcards
+        function loadFlashcardsMini() {
+            const flashcardsData = {
+                '06': [
+                    { front: 'Ancol no, don chuc?', back: 'CnH2n+2O' },
+                    { front: 'CO la oxit gi?', back: 'Oxit TRUNG TINH' },
+                    { front: '170 do C ancol tao gi?', back: 'Anken (tach nuoc)' }
+                ]
+            };
+
+            const cards = flashcardsData[CHAPTER_ID] || [];
+            const container = document.getElementById('flashcards-container');
+            document.getElementById('flashcard-count').textContent = `${cards.length} the`;
+
+            cards.slice(0, 3).forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'flashcard-mini p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg cursor-pointer hover:shadow-md transition';
+                cardEl.innerHTML = `
+                    <div class="flashcard-front font-medium text-gray-800">${card.front}</div>
+                    <div class="flashcard-back hidden text-purple-600 mt-2">${card.back}</div>
+                `;
+                cardEl.onclick = function() {
+                    this.querySelector('.flashcard-back').classList.toggle('hidden');
+                };
+                container.appendChild(cardEl);
+            });
+        }
+
+        // Mark complete with XP
+        function markTheoryCompleteWithXP() {
+            const storageKey = `theory-chapter-${CHAPTER_ID}-completed`;
+            
+            if (!localStorage.getItem(storageKey)) {
+                localStorage.setItem(storageKey, 'true');
+                
+                // Add XP
+                if (typeof XPSystem !== 'undefined') {
+                    XPSystem.addXP(50, `Hoan thanh ly thuyet: ${CHAPTER_NAME}`);
+                }
+                
+                // Play sound
+                if (typeof SoundEffects !== 'undefined') {
+                    SoundEffects.play('complete');
+                }
+                
+                // Show notification
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Tuyet voi! +50 XP', 'success');
+                }
+            }
+            
+            // Also call original function if exists
+            if (typeof markTheoryComplete === 'function') {
+                markTheoryComplete('chapter-06');
+            }
+        }
+    </script>
+</body>
+</html>

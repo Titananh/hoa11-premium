@@ -63,8 +63,8 @@ async function register(email, password, displayName) {
         return false;
     }
     
-    if (password.length < 6) {
-        showToast('Mật khẩu phải có ít nhất 6 ký tự', 'error');
+    if (password.length < 8) {
+        showToast('Mat khau phai co it nhat 8 ky tu', 'error');
         return false;
     }
 
@@ -255,6 +255,68 @@ async function logout() {
     }
 }
 
+// ============ GOOGLE LOGIN ============
+
+async function loginWithGoogle() {
+    if (!window.isFirebaseConfigured || !window.isFirebaseConfigured()) {
+        showToast('Đăng nhập Google cần cấu hình Firebase', 'error');
+        return false;
+    }
+
+    try {
+        showLoading(true);
+        
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const result = await firebase.auth().signInWithPopup(provider);
+        const user = result.user;
+        
+        // Check if user exists in Firestore
+        const userDoc = await firebase.firestore().collection('users').doc(user.uid).get();
+        
+        if (!userDoc.exists) {
+            // Create new user document
+            await firebase.firestore().collection('users').doc(user.uid).set({
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                provider: 'google',
+                progress: {},
+                totalProgress: 0,
+                streak: 0,
+                achievements: ['first-login', 'google-user']
+            });
+        } else {
+            // Update last login
+            await firebase.firestore().collection('users').doc(user.uid).update({
+                lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+        
+        showToast('Đăng nhập Google thành công! Chào ' + user.displayName, 'success');
+        
+        setTimeout(() => {
+            window.location.href = 'dashboard.html';
+        }, 1000);
+        
+        return true;
+    } catch (error) {
+        console.error('Google login error:', error);
+        
+        let message = 'Đăng nhập Google thất bại';
+        if (error.code === 'auth/popup-closed-by-user') {
+            message = 'Đã hủy đăng nhập';
+        } else if (error.code === 'auth/popup-blocked') {
+            message = 'Popup bị chặn. Vui lòng cho phép popup.';
+        }
+        
+        showToast(message, 'error');
+        return false;
+    } finally {
+        showLoading(false);
+    }
+}
+
 // ============ PASSWORD RESET ============
 
 async function resetPassword(email) {
@@ -332,6 +394,7 @@ document.addEventListener('DOMContentLoaded', initAuthListener);
 // Export functions
 window.register = register;
 window.login = login;
+window.loginWithGoogle = loginWithGoogle;
 window.logout = logout;
 window.resetPassword = resetPassword;
 window.getCurrentUser = getCurrentUser;

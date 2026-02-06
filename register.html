@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng ký - Hóa 11</title>
+    <title>Dang ky - Hoa 11</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -20,77 +20,77 @@
         <!-- Logo -->
         <div class="text-center mb-8">
             <a href="index.html" class="inline-flex items-center space-x-2">
-                <span class="text-4xl">🧪</span>
-                <span class="font-bold text-2xl text-gray-800">Hóa 11</span>
+                <span class="text-4xl">H</span>
+                <span class="font-bold text-2xl text-gray-800">Hoa 11</span>
             </a>
-            <p class="text-gray-500 mt-2">Tạo tài khoản để bắt đầu học</p>
+            <p class="text-gray-500 mt-2">Tao tai khoan de bat dau hoc</p>
         </div>
         
         <!-- Register Form -->
         <div class="bg-white rounded-xl shadow-lg p-8">
-            <h2 class="text-2xl font-bold mb-6 text-center">Đăng ký</h2>
+            <h2 class="text-2xl font-bold mb-6 text-center">Dang ky</h2>
             
             <form id="register-form" onsubmit="handleRegister(event)">
                 <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-medium mb-2">Tên hiển thị</label>
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Ten hien thi</label>
                     <input type="text" id="displayName" name="displayName"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
-                        placeholder="Tễ">
+                        placeholder="Ten cua ban">
                 </div>
                 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-medium mb-2">Email</label>
                     <input type="email" id="email" name="email" required
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
-                        placeholder="tez@email.com">
+                        placeholder="email@example.com">
                 </div>
                 
                 <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-medium mb-2">Mật khẩu</label>
-                    <input type="password" id="password" name="password" required minlength="6"
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Mat khau</label>
+                    <input type="password" id="password" name="password" required minlength="8"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
-                        placeholder="••••••••">
-                    <p class="text-gray-400 text-xs mt-1">Ít nhất 6 ký tự</p>
+                        placeholder="It nhat 8 ky tu">
+                    <p class="text-gray-400 text-xs mt-1">Mat khau phai co it nhat 8 ky tu</p>
                 </div>
                 
                 <div class="mb-6">
-                    <label class="block text-gray-700 text-sm font-medium mb-2">Xác nhận mật khẩu</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword" required
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Xac nhan mat khau</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
-                        placeholder="••••••••">
+                        placeholder="Nhap lai mat khau">
                 </div>
                 
                 <button type="submit" id="submit-btn"
                     class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex items-center justify-center">
-                    <span>Đăng ký</span>
+                    <span>Dang ky</span>
                 </button>
             </form>
             
             <div class="mt-6 text-center text-gray-500">
-                Đã có tài khoản? 
-                <a href="login.html" class="text-primary font-medium hover:underline">Đăng nhập</a>
+                Da co tai khoan? 
+                <a href="login.html" class="text-primary font-medium hover:underline">Dang nhap</a>
             </div>
         </div>
         
         <!-- Benefits -->
         <div class="mt-8 bg-white rounded-xl shadow p-6">
-            <h3 class="font-semibold mb-4">Bạn sẽ được:</h3>
+            <h3 class="font-semibold mb-4">Ban se duoc:</h3>
             <ul class="space-y-2 text-gray-600">
                 <li class="flex items-center">
-                    <span class="text-green-500 mr-2">✓</span>
-                    Theo dõi tiến độ học tập
+                    <span class="text-green-500 mr-2">OK</span>
+                    Theo doi tien do hoc tap
                 </li>
                 <li class="flex items-center">
-                    <span class="text-green-500 mr-2">✓</span>
-                    Lưu kết quả quiz & bài tập
+                    <span class="text-green-500 mr-2">OK</span>
+                    Luu ket qua quiz & bai tap
                 </li>
                 <li class="flex items-center">
-                    <span class="text-green-500 mr-2">✓</span>
-                    Học trên nhiều thiết bị
+                    <span class="text-green-500 mr-2">OK</span>
+                    Hoi dap voi AI tro giang
                 </li>
                 <li class="flex items-center">
-                    <span class="text-green-500 mr-2">✓</span>
-                    Nhận badge & thành tựu
+                    <span class="text-green-500 mr-2">OK</span>
+                    Nhan badge & thanh tuu
                 </li>
             </ul>
         </div>
@@ -98,7 +98,7 @@
         <!-- Back to home -->
         <div class="text-center mt-6">
             <a href="index.html" class="text-gray-500 hover:text-gray-700">
-                ← Quay lại trang chủ
+                <- Quay lai trang chu
             </a>
         </div>
     </div>
@@ -115,9 +115,15 @@
             const confirmPassword = document.getElementById('confirmPassword').value;
             const btn = document.getElementById('submit-btn');
             
-            // Validate
+            // Validate password length
+            if (password.length < 8) {
+                showToast('Mat khau phai co it nhat 8 ky tu', 'error');
+                return;
+            }
+            
+            // Validate password match
             if (password !== confirmPassword) {
-                showToast('Mật khẩu không khớp', 'error');
+                showToast('Mat khau khong khop', 'error');
                 return;
             }
             
@@ -126,7 +132,7 @@
             
             await register(email, password, displayName);
             
-            btn.innerHTML = '<span>Đăng ký</span>';
+            btn.innerHTML = '<span>Dang ky</span>';
             btn.disabled = false;
         }
     </script>

@@ -479,6 +479,42 @@ function showQuizResults() {
     `;
 }
 
+// ============ PRACTICE PAGE ============
+
+function initPracticePage() {
+    const user = getCurrentUser();
+    if (user) {
+        console.log('Practice page initialized for:', user.email);
+    }
+    // Quiz logic is handled inline in each practice.html file
+}
+
+// ============ TOAST NOTIFICATION ============
+
+function showToast(message, type = 'info') {
+    // Remove existing toast
+    const existingToast = document.querySelector('.toast');
+    if (existingToast) {
+        existingToast.remove();
+    }
+    
+    // Create new toast
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        toast.style.animation = 'slideIn 0.3s ease-out reverse';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Export showToast globally
+window.showToast = showToast;
+
 // ============ UTILITY FUNCTIONS ============
 
 function formatDate(date) {

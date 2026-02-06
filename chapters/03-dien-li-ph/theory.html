@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ly thuyet: Dien li - pH | Hoa 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#F59E0B' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen page-enter">
+    <!-- Reading Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-1 bg-gray-200 z-50">
+        <div id="reading-progress" class="bg-gradient-to-r from-amber-500 to-orange-500 h-1 transition-all duration-150" style="width: 0%"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="../../index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl">pH</span>
+                    <span class="font-bold text-gray-800">Hoa 11</span>
+                    <span class="premium-badge">Premium</span>
+                </a>
+                
+                <div class="flex items-center space-x-3">
+                    <button id="sound-toggle" onclick="SoundEffects.toggle()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-lg">🔊</button>
+                    <button id="dark-mode-toggle" onclick="DarkMode.toggle()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-lg">🌙</button>
+                    <a href="../../dashboard.html" class="text-gray-600 hover:text-primary">Dashboard</a>
+                    <a href="practice.html" class="bg-amber-500 text-white px-4 py-2 rounded-lg text-sm">Lam bai tap</a>
+                </div>
+            </div>
+            
+            <!-- XP Bar -->
+            <div class="pb-2">
+                <div class="flex items-center gap-3">
+                    <span id="level-text" class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded">Level 1</span>
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="xp-text" class="text-xs text-gray-500">0 / 100 XP</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="bg-white border-b">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <nav class="text-sm text-gray-500">
+                <a href="../../index.html" class="hover:text-primary">Trang chu</a>
+                <span class="mx-2">/</span>
+                <a href="../../dashboard.html" class="hover:text-primary">Dashboard</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-800">Chuong 3: Dien li - pH</span>
+            </nav>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-8 mb-8">
+            <div class="flex items-center space-x-2 text-amber-200 text-sm mb-2">
+                <span>📚 Chuong 3</span>
+                <span>•</span>
+                <span>Ly thuyet</span>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">Dien li - pH</h1>
+            <p class="opacity-90">Su dien li, axit-bazo, tinh pH</p>
+            <div class="flex items-center space-x-4 mt-4 text-sm">
+                <span>⏱️ ~20 phut doc</span>
+                <span>📝 5 phan</span>
+                <span>🎯 +50 XP khi hoan thanh</span>
+            </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="bg-white rounded-xl shadow p-6 mb-8">
+            <h2 class="font-bold mb-4">📋 Noi dung</h2>
+            <ul class="space-y-2">
+                <li><a href="#dien-li" class="text-amber-600 hover:underline">1. Su dien li</a></li>
+                <li><a href="#axit-bazo" class="text-amber-600 hover:underline">2. Axit - Bazo - Muoi</a></li>
+                <li><a href="#ph" class="text-amber-600 hover:underline">3. pH va cach tinh</a></li>
+                <li><a href="#thuy-phan" class="text-amber-600 hover:underline">4. Phan ung thuy phan muoi</a></li>
+                <li><a href="#loi-sai" class="text-amber-600 hover:underline">5. Loi sai thuong gap cua Te</a></li>
+            </ul>
+        </div>
+
+        <!-- Content -->
+        <article class="bg-white rounded-xl shadow p-8 theory-content">
+            <!-- Section 1 -->
+            <section id="dien-li">
+                <h2>1. Su dien li</h2>
+                
+                <p><strong>Su dien li</strong> la qua trinh phan li cac chat thanh ion khi tan trong nuoc.</p>
+                
+                <h3>Chat dien li manh (phan li hoan toan):</h3>
+                <ul>
+                    <li>Axit manh: HCl, HNO3, H2SO4, HBr, HI, HClO4</li>
+                    <li>Bazo manh: NaOH, KOH, Ca(OH)2, Ba(OH)2</li>
+                    <li>Hau het cac muoi</li>
+                </ul>
+                
+                <h3>Chat dien li yeu (phan li mot phan):</h3>
+                <ul>
+                    <li>Axit yeu: CH3COOH, H2CO3, H2S, HF, H2SO3</li>
+                    <li>Bazo yeu: NH3, Mg(OH)2, Al(OH)3</li>
+                    <li>Nuoc H2O</li>
+                </ul>
+                
+                <div class="formula-box">
+                    <strong>Do dien li alpha:</strong> alpha = n(phan li) / n(ban dau)<br>
+                    Chat dien li manh: alpha = 1<br>
+                    Chat dien li yeu: 0 < alpha < 1
+                </div>
+            </section>
+
+            <!-- Section 2 -->
+            <section id="axit-bazo">
+                <h2>2. Axit - Bazo - Muoi (theo Bronsted)</h2>
+                
+                <div class="formula-box">
+                    <strong>Dinh nghia Bronsted:</strong><br>
+                    - Axit: chat NHUONG proton H+<br>
+                    - Bazo: chat NHAN proton H+
+                </div>
+                
+                <h3>Vi du:</h3>
+                <ul>
+                    <li>HCl -> H+ + Cl- (HCl la axit, nhuong H+)</li>
+                    <li>NH3 + H2O <-> NH4+ + OH- (NH3 la bazo, nhan H+)</li>
+                </ul>
+                
+                <div class="warning-box">
+                    <strong>Luu y:</strong> Nuoc H2O vua la axit vua la bazo (luong tinh)
+                </div>
+            </section>
+
+            <!-- Section 3 -->
+            <section id="ph">
+                <h2>3. pH va cach tinh</h2>
+                
+                <div class="formula-box">
+                    <strong>Cong thuc quan trong:</strong><br>
+                    - pH = -lg[H+]<br>
+                    - pOH = -lg[OH-]<br>
+                    - pH + pOH = 14<br>
+                    - [H+].[OH-] = 10^(-14) (o 25 do C)
+                </div>
+                
+                <h3>Bang gia tri pH:</h3>
+                <ul>
+                    <li>pH < 7: Moi truong AXIT</li>
+                    <li>pH = 7: Moi truong TRUNG TINH</li>
+                    <li>pH > 7: Moi truong BAZO (kiem)</li>
+                </ul>
+                
+                <div class="error-box">
+                    <strong>LOI SAI CUA TE:</strong> Tinh pH cua NaOH 0,001M = 3<br>
+                    <strong>DUNG:</strong><br>
+                    [OH-] = 0,001 = 10^(-3) M<br>
+                    pOH = 3<br>
+                    pH = 14 - 3 = <strong>11</strong> (bazo, pH > 7!)
+                </div>
+                
+                <div class="success-box">
+                    <strong>MO NHO:</strong><br>
+                    - Axit -> tinh [H+] -> pH<br>
+                    - Bazo -> tinh [OH-] -> pOH -> pH = 14 - pOH
+                </div>
+            </section>
+
+            <!-- Section 4 -->
+            <section id="thuy-phan">
+                <h2>4. Phan ung thuy phan muoi</h2>
+                
+                <p>Muoi cua axit yeu hoac bazo yeu bi thuy phan trong nuoc.</p>
+                
+                <h3>Moi truong cua dung dich muoi:</h3>
+                <ul>
+                    <li><strong>Muoi axit manh + bazo manh:</strong> pH = 7 (VD: NaCl, KNO3)</li>
+                    <li><strong>Muoi axit manh + bazo yeu:</strong> pH < 7 (VD: NH4Cl, FeCl3)</li>
+                    <li><strong>Muoi axit yeu + bazo manh:</strong> pH > 7 (VD: CH3COONa, Na2CO3)</li>
+                </ul>
+                
+                <div class="error-box">
+                    <strong>LOI SAI CUA TE:</strong> Nghi NH4Cl co pH = 7<br>
+                    <strong>DUNG:</strong> NH4Cl la muoi cua axit manh (HCl) + bazo yeu (NH3)<br>
+                    => pH < 7 (moi truong axit)
+                </div>
+            </section>
+
+            <!-- Section 5 -->
+            <section id="loi-sai">
+                <h2>5. Loi sai thuong gap cua Te</h2>
+                
+                <div class="error-box mb-4">
+                    <strong>Loi 1:</strong> Tinh pH cua NaOH 0,001M = 3<br>
+                    <strong>Sua:</strong> pH = 11 (NaOH la bazo, pH > 7)
+                </div>
+                
+                <div class="error-box mb-4">
+                    <strong>Loi 2:</strong> NH4Cl co pH = 7<br>
+                    <strong>Sua:</strong> pH < 7 (axit manh + bazo yeu)
+                </div>
+                
+                <div class="error-box mb-4">
+                    <strong>Loi 3:</strong> Nham lan axit/bazo va pH<br>
+                    <strong>Sua:</strong> Axit -> pH < 7, Bazo -> pH > 7
+                </div>
+                
+                <div class="success-box">
+                    <strong>MO NHO MUOI:</strong><br>
+                    - AM + BM = 7 (trung tinh)<br>
+                    - AM + BY = < 7 (axit)<br>
+                    - AY + BM = > 7 (bazo)<br>
+                    (AM = axit manh, BM = bazo manh, AY = axit yeu, BY = bazo yeu)
+                </div>
+            </section>
+        </article>
+
+        <!-- Flashcards Mini Section -->
+        <div class="bg-white rounded-xl shadow p-6 mt-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">🎴 Flashcards - Chuong 3</h3>
+                <a href="../../flashcards.html?chapter=03" class="text-amber-600 hover:underline text-sm">Xem tat ca</a>
+            </div>
+            <div id="mini-flashcards" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Will be populated by JS -->
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="bg-white rounded-xl shadow p-6 mt-8">
+            <h3 class="font-bold text-lg mb-4">📝 Ghi chu cua ban</h3>
+            <textarea id="chapter-notes" 
+                class="w-full h-32 p-4 border rounded-lg resize-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                placeholder="Viet ghi chu cua ban ve chuong nay..."></textarea>
+            <div class="flex justify-between items-center mt-3">
+                <span id="notes-saved" class="text-sm text-gray-400"></span>
+                <button onclick="saveNotes()" class="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg text-sm">
+                    Luu ghi chu
+                </button>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <button id="mark-complete-btn" onclick="markTheoryComplete()" 
+                class="bg-amber-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-600 transition flex items-center gap-2">
+                <span>✓ Danh dau hoan thanh</span>
+                <span class="bg-white/20 px-2 py-1 rounded text-sm">+50 XP</span>
+            </button>
+            
+            <a href="practice.html" class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                Lam bai tap ->
+            </a>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-between text-sm">
+            <a href="../02-cacbon-silic/theory.html" class="text-amber-600 hover:underline"><- Chuong 2: Cacbon - Silic</a>
+            <a href="../04-nito-photpho/theory.html" class="text-amber-600 hover:underline">Chuong 4: Nito - Photpho -></a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-400">
+            Made with ❤️ for Te • 2024
+        </div>
+    </footer>
+
+    <script src="../../js/firebase-config.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/progress.js"></script>
+    <script src="../../js/premium.js"></script>
+    <script>
+        const CHAPTER_ID = '03';
+        const CHAPTER_NAME = 'Dien li - pH';
+        
+        // Reading Progress Tracking
+        function updateReadingProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = Math.min((scrollTop / docHeight) * 100, 100);
+            document.getElementById('reading-progress').style.width = progress + '%';
+        }
+        
+        window.addEventListener('scroll', updateReadingProgress);
+        
+        // Load Notes
+        function loadNotes() {
+            const notes = Notes.get('chapter-' + CHAPTER_ID);
+            document.getElementById('chapter-notes').value = notes;
+        }
+        
+        // Save Notes
+        function saveNotes() {
+            const content = document.getElementById('chapter-notes').value;
+            Notes.save('chapter-' + CHAPTER_ID, content);
+            document.getElementById('notes-saved').textContent = 'Da luu luc ' + new Date().toLocaleTimeString();
+            
+            if (typeof showToast === 'function') {
+                showToast('Da luu ghi chu!', 'success');
+            }
+        }
+        
+        // Auto-save notes
+        let notesTimeout;
+        document.getElementById('chapter-notes').addEventListener('input', function() {
+            clearTimeout(notesTimeout);
+            notesTimeout = setTimeout(saveNotes, 2000);
+        });
+        
+        // Load Mini Flashcards
+        function loadMiniFlashcards() {
+            const cards = Flashcards.getCards(CHAPTER_ID).slice(0, 4);
+            const container = document.getElementById('mini-flashcards');
+            
+            container.innerHTML = cards.map((card, i) => `
+                <div class="flashcard-mini bg-gray-50 p-4 rounded-lg cursor-pointer hover:bg-gray-100 transition" onclick="flipMiniCard(this)">
+                    <div class="card-front">
+                        <p class="text-sm font-medium">${card.front}</p>
+                    </div>
+                    <div class="card-back hidden">
+                        <p class="text-sm text-green-700">${card.back}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function flipMiniCard(el) {
+            const front = el.querySelector('.card-front');
+            const back = el.querySelector('.card-back');
+            front.classList.toggle('hidden');
+            back.classList.toggle('hidden');
+            SoundEffects.play('click');
+        }
+        
+        // Mark Theory Complete
+        function markTheoryComplete() {
+            const btn = document.getElementById('mark-complete-btn');
+            
+            // Check if already completed
+            const user = JSON.parse(localStorage.getItem('hoa11_user') || '{}');
+            const completedTheories = user.completedTheories || [];
+            
+            if (completedTheories.includes(CHAPTER_ID)) {
+                if (typeof showToast === 'function') {
+                    showToast('Ban da hoan thanh bai nay roi!', 'info');
+                }
+                return;
+            }
+            
+            // Add XP
+            XPSystem.addXP(XPSystem.REWARDS.completeTheory, 'Hoan thanh ly thuyet: ' + CHAPTER_NAME);
+            
+            // Mark as completed
+            completedTheories.push(CHAPTER_ID);
+            user.completedTheories = completedTheories;
+            localStorage.setItem('hoa11_user', JSON.stringify(user));
+            
+            // Update UI
+            btn.innerHTML = '✓ Da hoan thanh!';
+            btn.disabled = true;
+            btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+            btn.classList.add('bg-green-500', 'cursor-not-allowed');
+            
+            // Sound & Confetti
+            SoundEffects.play('complete');
+            Confetti.create(50);
+            
+            // Update daily challenge
+            DailyChallenges.incrementProgress('complete-theory');
+            
+            // Check achievements
+            if (completedTheories.length >= 6) {
+                Achievements.unlock('chapter-all-theory');
+            }
+            if (!Achievements.earned.includes('theory-master-1')) {
+                Achievements.unlock('theory-master-1');
+            }
+        }
+        
+        // Check completion status on load
+        function checkCompletionStatus() {
+            const user = JSON.parse(localStorage.getItem('hoa11_user') || '{}');
+            const completedTheories = user.completedTheories || [];
+            
+            if (completedTheories.includes(CHAPTER_ID)) {
+                const btn = document.getElementById('mark-complete-btn');
+                btn.innerHTML = '✓ Da hoan thanh!';
+                btn.disabled = true;
+                btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                btn.classList.add('bg-green-500', 'cursor-not-allowed');
+            }
+        }
+        
+        // Toast function
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-gray-700'
+            }`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotes();
+            loadMiniFlashcards();
+            checkCompletionStatus();
+            updateReadingProgress();
+        });
+    </script>
+</body>
+</html>
