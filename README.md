@@ -1,140 +1,115 @@
-# 🧪 Website Học Hóa 11 - Dành cho Tễ
+# 🧪 Website Học Hóa 11 Premium
 
-Website học Hóa 11 với lộ trình cá nhân hóa, theo dõi tiến độ và bài tập tương tác.
+Website học Hóa 11 dành cho học sinh **Tễ** - từ 56% lên 9+ trong 35 ngày với hệ thống gamification đầy đủ.
 
-## 🚀 Demo
+## ✨ Tính năng nổi bật
 
-Sau khi deploy, website sẽ có tại: `https://[username].github.io/hoa11-tez`
+### 🎮 Gamification System
+- **XP & Level System**: Nhận XP khi học, làm quiz, đọc lý thuyết
+- **Achievements**: 20+ huy hiệu thành tích để thu thập
+- **Daily Challenges**: 3 thử thách mỗi ngày với XP bonus
+- **Streak Counter**: Theo dõi chuỗi ngày học liên tiếp
 
-## ✨ Tính năng
+### 📚 Nội dung học tập
+- **6 Chương Hóa 11** với lý thuyết và bài tập
+  - Chương 1: Ancol - Phenol (20 câu quiz)
+  - Chương 2: Cacbon - Silic (15 câu)
+  - Chương 3: Điện li - pH (15 câu)
+  - Chương 4: Nitơ - Photpho (15 câu)
+  - Chương 5: Hidrocacbon (15 câu)
+  - Chương 6: Tổng ôn + Đề thi (15 câu + 15 phút)
+- **95+ câu hỏi quiz** tập trung vào lỗi sai thường gặp
+- **30+ Flashcards** công thức hóa học
 
-- 📊 **Theo dõi tiến độ** - Xem % hoàn thành từng chương
-- 👤 **Tài khoản cá nhân** - Đăng ký, đăng nhập, lưu tiến độ
-- 📚 **6 chương học** - Lý thuyết + Bài tập + Quiz
-- 🔥 **Streak tracking** - Đếm ngày học liên tiếp
-- 🏆 **Thành tựu** - Badge khi hoàn thành mục tiêu
-- 📱 **Responsive** - Hoạt động tốt trên mobile
+### 🤖 AI Trợ Giảng (Kimi/Moonshot)
+- Chat với AI để hỏi bất kỳ câu hỏi nào về Hóa 11
+- Hỗ trợ bởi Kimi API (OpenAI-compatible)
+- Gợi ý câu hỏi nhanh
 
-## 🛠️ Cài đặt
+### 🎯 Công cụ hỗ trợ
+- **Dark Mode**: Chế độ tối bảo vệ mắt
+- **Sound Effects**: Âm thanh khi trả lờii đúng/sai
+- **Confetti Effects**: Hiệu ứng vui khi đạt streak
+- **Bookmarks**: Đánh dấu câu hỏi quan trọng
+- **Wrong Answers Review**: Ôn tập câu sai
+- **Personal Notes**: Ghi chú riêng cho từng chương
 
-### Bước 1: Clone repository
+## 🚀 Cách sử dụng
 
+### 1. Chạy local
 ```bash
-git clone https://github.com/[username]/hoa11-tez.git
-cd hoa11-tez
+cd HOA11_WEB
+python -m http.server 8080
+# Mở http://localhost:8080
 ```
 
-### Bước 2: Cấu hình Firebase (Quan trọng!)
+### 2. Cấu hình AI Chat (Tùy chọn)
+Website sử dụng Kimi (Moonshot) AI. Để AI hoạt động:
 
-1. Vào https://console.firebase.google.com
-2. Tạo project mới với tên "hoa11-tez"
-3. Vào **Authentication** → Enable "Email/Password"
-4. Vào **Firestore Database** → Create database (test mode)
-5. Vào **Project Settings** → Your apps → Web → Register app
-6. Copy config và paste vào file `js/firebase-config.js`:
+1. Copy file `js/ai-config.local.example.js` thành `js/ai-config.local.js`
+2. Thay `YOUR_KIMI_API_KEY_HERE` bằng API key của bạn từ [platform.moonshot.cn](https://platform.moonshot.cn/)
+3. Hoặc thêm key vào localStorage:
+   ```javascript
+   localStorage.setItem('hoa11_kimi_api_key', 'sk-kimi-xxx...');
+   ```
 
-```javascript
-const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "hoa11-tez.firebaseapp.com",
-    projectId: "hoa11-tez",
-    storageBucket: "hoa11-tez.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-};
-```
+⚠️ **Lưu ý bảo mật**: File `js/ai-config.local.js` đã được thêm vào `.gitignore` và sẽ không được commit lên GitHub.
 
-### Bước 3: Deploy lên GitHub Pages
+### 3. Triển khai lên GitHub Pages
+1. Fork hoặc push repo này lên GitHub
+2. Vào Settings → Pages
+3. Chọn branch `master` hoặc `main`
+4. Website sẽ chạy tại `https://yourusername.github.io/hoa11-premium/`
 
-```bash
-git add .
-git commit -m "Initial commit"
-git push origin main
-```
+## 🛠️ Công nghệ sử dụng
 
-1. Vào repository trên GitHub
-2. Settings → Pages
-3. Source: Deploy from branch → main → / (root)
-4. Save và đợi 1-2 phút
-
-### Bước 4: Truy cập website
-
-Vào `https://[username].github.io/hoa11-tez`
+- **Frontend**: HTML5, Tailwind CSS, Vanilla JavaScript
+- **Storage**: LocalStorage (dữ liệu local), Firebase (tùy chọn)
+- **AI**: Kimi/Moonshot API (OpenAI-compatible)
+- **Charts**: Chart.js cho biểu đồ tiến độ
 
 ## 📁 Cấu trúc thư mục
 
 ```
-hoa11-tez/
+HOA11_WEB/
 ├── index.html              # Trang chủ
-├── login.html              # Đăng nhập
-├── register.html           # Đăng ký
-├── dashboard.html          # Bảng điều khiển
-├── css/
-│   └── style.css           # Custom styles
-├── js/
-│   ├── firebase-config.js  # ⚠️ Cần cấu hình
-│   ├── auth.js             # Xử lý đăng nhập
-│   ├── progress.js         # Theo dõi tiến độ
-│   └── app.js              # Logic chính
-├── chapters/
+├── dashboard.html          # Dashboard ngườii dùng
+├── ai-chat.html           # AI Chat interface
+├── flashcards.html        # Flashcards học công thức
+├── review.html            # Ôn tập câu sai
+├── chapters/              # Nội dung 6 chương
 │   ├── 01-ancol-phenol/
-│   │   ├── theory.html     # Lý thuyết
-│   │   └── practice.html   # Bài tập
+│   ├── 02-cacbon-silic/
+│   ├── 03-dien-li-ph/
+│   ├── 04-nito-photpho/
+│   ├── 05-hidrocacbon/
+│   └── 06-tong-on/
+├── js/
+│   ├── gemini-config.js   # Cấu hình AI (Kimi)
+│   ├── ai-config.local.example.js  # Mẫu config local
+│   ├── premium.js         # Hệ thống gamification
 │   └── ...
-└── README.md
+└── css/style.css          # Styles chung
 ```
 
-## 🔒 Bảo mật Firestore
+## 📝 Lưu ý cho ngườii dùng
 
-Sau khi test xong, thêm rules vào Firestore:
-
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /quizResults/{resultId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.resource.data.userId == request.auth.uid;
-    }
-  }
-}
-```
-
-## 💰 Chi phí
-
-| Dịch vụ | Chi phí |
-|---------|---------|
-| GitHub Pages | Miễn phí |
-| Firebase Auth | Miễn phí (50k users/tháng) |
-| Firebase Firestore | Miễn phí (1GB storage) |
-| **Tổng** | **$0** |
-
-## 🔧 Fallback Mode
-
-Nếu không muốn dùng Firebase:
-- Website vẫn hoạt động với localStorage
-- Tiến độ chỉ lưu trên 1 thiết bị
-- Không cần cấu hình gì thêm
-
-## 📝 TODO
-
-- [ ] Thêm nội dung các chương còn lại
-- [ ] Thêm nhiều câu hỏi quiz
-- [ ] Dark mode
-- [ ] Export/Import tiến độ
-- [ ] Leaderboard
+- Website lưu dữ liệu (XP, tiến độ, câu sai) vào **localStorage** của trình duyệt
+- Xóa cache/trình duyệt sẽ mất dữ liệu (trừ khi đăng nhập Firebase)
+- API key AI nên giữ bí mật, không chia sẻ công khai
 
 ## 🤝 Đóng góp
 
-Pull requests are welcome!
+Dự án được tạo cho học sinh Te. Bạn có thể:
+- Thêm câu hỏi quiz mới vào các chương
+- Cải thiện giao diện
+- Thêm tính năng mới
+- Báo lỗi hoặc gợi ý tính năng
 
 ## 📄 License
 
-MIT License - Free to use and modify.
+MIT License - Tự do sử dụng cho mục đích học tập.
 
 ---
 
-Made with ❤️ for Tễ • 2024
+Made with ❤️ for Te | 2024 | Premium Edition
